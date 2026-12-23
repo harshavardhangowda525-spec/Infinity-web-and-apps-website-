@@ -93,3 +93,5 @@
 **Links to the privacy policy and terms wait** for those pages, in Phase 5.
 
 **New invented businesses,** always labelled as samples: Copper Comb Salon, Banyan Street Store, Stillwater Physiotherapy, Little Fern Clinic. The handwriting font Caveat only appears in the photographed register and is never sent to visitors.
+
+**The five-minute timer is out of `vercel.json` until launch.** Vercel's free plan refuses to deploy with it, and it has nothing to do before a database is connected. The README has the line to put back.

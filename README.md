@@ -44,7 +44,7 @@ Then sign in at `/admin`. Once a database address is set, the server answers eve
 
 - **Email** goes through Resend: `RESEND_API_KEY` and `EMAIL_FROM`, on a domain verified there. Until then messages wait, and the admin says so.
 - **Booking** opens when weekly hours are saved under Calendar in the admin.
-- **The timer** `/api/cron` retries messages and sends reminders every five minutes. `vercel.json` sets it up; Vercel only runs it that often on a paid plan.
+- **The timer** `/api/cron` retries messages and sends reminders every five minutes. Vercel only runs it that often on a paid plan and refuses to deploy it on the free one, so it is not switched on yet. **At launch,** add this line to `vercel.json`: `"crons": [{ "path": "/api/cron", "schedule": "*/5 * * * *" }]`
 - **The CRM** (optional) receives each new enquiry, signed. `lib/server/crm.ts` says how to check the signature.
 
 | Command | What it does |
