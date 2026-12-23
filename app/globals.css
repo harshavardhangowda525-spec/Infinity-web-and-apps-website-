@@ -1,0 +1,446 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-ink: #06070f;
+  --color-graphite: #141724;
+  --color-bone: #f2eee5;
+  --color-marigold: #ffb100;
+  --color-clay: #c8472b;
+  --color-mist: #8d92a6;
+  --color-ink-soft: #4a4d5c;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-display: var(--font-unbounded), "Arial Black", sans-serif;
+  --font-sans: var(--font-hanken), var(--font-rupee), system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.75rem;
+  --text-4xl: 4.25rem;
+  --text-5xl: 6.5rem;
+
+  --radius-*: initial;
+  --radius-ui: 4px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+  --t-fast: 160ms;
+  --t-base: 320ms;
+  --t-slow: 720ms;
+  --focus: var(--color-marigold);
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (min-width: 1024px) {
+    body {
+      font-size: 1.125rem;
+    }
+  }
+  h1,
+  h2,
+  h3,
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+  ::selection {
+    background: var(--color-marigold);
+    color: var(--color-ink);
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: calc(1280px + 2 * var(--gutter, 1.25rem));
+  margin-inline: auto;
+  padding-inline: var(--gutter, 1.25rem);
+  @media (min-width: 768px) {
+    --gutter: 2.5rem;
+  }
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+/* Grounds ------------------------------------------------------------- */
+
+.ground-ink {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  --focus: var(--color-marigold);
+}
+.ground-bone {
+  background: var(--color-bone);
+  color: var(--color-ink);
+  --focus: var(--color-ink);
+}
+.paper {
+  background-image: url("/textures/paper.webp");
+  background-size: 200px;
+}
+.after-hero .paper {
+  mask-image: linear-gradient(to bottom, transparent, #000 6rem);
+}
+
+/* Controls ------------------------------------------------------------ */
+
+.button {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.6rem;
+  border-radius: var(--radius-ui);
+  background: var(--color-marigold);
+  color: var(--color-ink);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out);
+}
+.button:hover {
+  background: #ffc02e;
+}
+.button:active {
+  transform: scale(0.97);
+}
+.button-quiet {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.button-quiet:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+  transition: text-underline-offset var(--t-fast) var(--ease-out);
+}
+.link:hover {
+  text-underline-offset: 0.45em;
+}
+
+/* Facts still waiting for confirmation. Development only. */
+.pending {
+  outline: 2px dashed #ff2d2d;
+  outline-offset: 3px;
+}
+
+/* Header -------------------------------------------------------------- */
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  color: var(--color-bone);
+  transition:
+    transform var(--t-base) var(--ease-out),
+    color var(--t-base) var(--ease-out);
+}
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-ink);
+  opacity: 0;
+  transition: opacity var(--t-base) var(--ease-out);
+}
+.site-header[data-solid="true"]::before {
+  opacity: 1;
+}
+.site-header[data-ground="bone"] {
+  color: var(--color-ink);
+  --focus: var(--color-ink);
+}
+.site-header[data-ground="bone"]::before {
+  background: var(--color-bone);
+}
+.site-header[data-hidden="true"]:not(:focus-within) {
+  transform: translateY(-105%);
+}
+
+.menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: var(--color-ink);
+  color: var(--color-bone);
+  opacity: 0;
+  transition:
+    opacity var(--t-base) var(--ease-out),
+    overlay var(--t-base) allow-discrete,
+    display var(--t-base) allow-discrete;
+}
+.menu[open] {
+  opacity: 1;
+}
+@starting-style {
+  .menu[open] {
+    opacity: 0;
+  }
+}
+
+.thumb-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  transition:
+    transform var(--t-base) var(--ease-out),
+    visibility var(--t-base);
+}
+.thumb-bar[data-shown="false"] {
+  transform: translateY(110%);
+  visibility: hidden;
+}
+
+/* Hero ---------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+}
+/* Room to fly through the loop. Without motion the hero is one plain screen. */
+html[data-tier]:not([data-tier="still"]) .hero {
+  height: 260svh;
+}
+/* The next section arrives while the last of the metal is still leaving. */
+html[data-tier]:not([data-tier="still"]) .after-hero {
+  margin-top: -40svh;
+}
+.hero-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: clip;
+}
+.scene {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100lvh;
+  pointer-events: none;
+}
+.night {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-ink);
+}
+.night-light {
+  position: absolute;
+  inset: -30%;
+  background: radial-gradient(42% 46% at 62% 38%, #1c2136 0%, #10131f 45%, transparent 100%);
+}
+html[data-motion="full"] .night-light {
+  animation: drift 48s var(--ease-inout) infinite alternate;
+}
+@keyframes drift {
+  from {
+    transform: translate3d(-6%, -4%, 0);
+  }
+  to {
+    transform: translate3d(9%, 6%, 0) rotate(12deg);
+  }
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/textures/grain.png") 0 0 / 160px;
+  pointer-events: none;
+}
+.daybreak {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60vmax;
+  height: 60vmax;
+  margin: -30vmax 0 0 -30vmax;
+  background: radial-gradient(closest-side, var(--color-bone) 0 38%, #f6e2b4 50%, #ffc64db8 63%, #ffb1004d 78%, #ffb10014 90%, transparent);
+  transform: scale(0);
+  visibility: hidden;
+}
+
+/* Shade between the loop and the text, so both stay readable where they cross. */
+.hero-shade {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 9rem;
+  background: linear-gradient(to bottom, #06070fe0 35%, #06070f00);
+}
+/* This one hangs from the headline, not the viewport: on a short screen the words climb over the loop. */
+.hero-copy {
+  position: relative;
+  isolation: isolate;
+}
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  inset: -8rem -100vw -6rem;
+  z-index: -1;
+  background: linear-gradient(to bottom, #06070f00, #06070f8c 7.5rem, #06070fd1 14rem, #06070f 24rem);
+}
+
+/* The picture version of the loop, for the Low and Still tiers. */
+.loop-picture {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+.loop-picture img,
+.loop-picture svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 0;
+}
+.loop-picture svg {
+  display: none;
+}
+html[data-tier="low"] .loop-picture,
+html[data-tier="still"] .loop-picture,
+html:not([data-tier]) .loop-picture {
+  display: block;
+}
+html[data-tier="low"][data-drawn="now"] .loop-picture img {
+  animation: appear 900ms var(--ease-out) 1000ms both;
+}
+html[data-tier="low"][data-drawn="now"] .loop-picture path {
+  stroke-dasharray: 1;
+  animation:
+    draw 1200ms var(--ease-inout) both,
+    vanish 700ms linear 1200ms forwards;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vanish {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (max-aspect-ratio: 3/5) {
+  html[data-tier="low"][data-drawn="now"] .loop-line-phone {
+    display: block;
+  }
+}
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
+  html[data-tier="low"][data-drawn="now"] .loop-line-tablet {
+    display: block;
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  html[data-tier="low"][data-drawn="now"] .loop-line-desktop {
+    display: block;
+  }
+}
+
+/* Footer -------------------------------------------------------------- */
+
+.big-loop .edge-light {
+  stroke-dasharray: 0.16 0.84;
+  stroke-dashoffset: 0.1;
+}
+html[data-motion="full"] .big-loop[data-seen="true"] .edge-light {
+  animation: run 3.6s var(--ease-inout) both;
+}
+@keyframes run {
+  from {
+    stroke-dashoffset: 1.1;
+  }
+  to {
+    stroke-dashoffset: 0.1;
+  }
+}
+
+.switch {
+  position: relative;
+  width: 2.75rem;
+  height: 1.5rem;
+  flex: none;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+[aria-checked="true"] .switch {
+  background: var(--color-marigold);
+  color: var(--color-ink);
+}
+[aria-checked="true"] .switch::after {
+  transform: translateX(1.25rem);
+}
+
+/* Reduced motion: the visitor's switch, or the system setting without JavaScript. */
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation: none !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}
