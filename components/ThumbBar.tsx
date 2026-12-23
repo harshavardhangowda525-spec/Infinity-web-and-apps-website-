@@ -28,7 +28,8 @@ export function ThumbBar() {
         if (entry.target === footer) atFooter = entry.isIntersecting;
       }
       update();
-    });
+      // A section that only touches the bottom edge of the screen has not been reached yet.
+    }, { rootMargin: "0px 0px -8px" });
     if (reading) observer.observe(reading);
     if (footer) observer.observe(footer);
     const onFocus = (event: FocusEvent) => {

@@ -4,7 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo } from "react";
 import { DepthTexture, HalfFloatType, NoBlending, ShaderMaterial, Vector2, WebGLRenderTarget, type PerspectiveCamera } from "three";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
-import { heroState } from "@/lib/heroState";
+import { journey } from "@/lib/journey";
 import { smoothstep } from "@/lib/ribbon/compose";
 
 const vertexShader = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
@@ -117,12 +117,12 @@ export function HighEffects() {
     run(b, a, 2.4, 0, 0);
     run(a, b, 0, 2.4, 0);
 
-    const p = heroState.progress;
+    const p = journey.hero;
     const f = finish.uniforms;
     const lens = camera as PerspectiveCamera;
     f.uBloom!.value = b.texture;
-    f.uBloomPower!.value = 0.16 * (1 - smoothstep(0.4, 0.7, p));
-    f.uAperture!.value = 0.022 * smoothstep(0.2, 0.55, p);
+    f.uBloomPower!.value = 0.16 * Math.max(1 - smoothstep(0.4, 0.7, p), journey.open);
+    f.uAperture!.value = 0.022 * smoothstep(0.2, 0.55, p) * (1 - smoothstep(0.78, 0.82, p));
     f.uFocus!.value = Math.max(0.6, lens.position.z);
     f.uAspect!.value = lens.aspect;
     draw(finish, null);

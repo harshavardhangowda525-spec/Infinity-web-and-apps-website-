@@ -51,3 +51,16 @@ export function cameraAt(progress: number, scale: number, passage: { x: number; 
     roll: 0.35 * smoothstep(0.1, 0.9, progress),
   };
 }
+
+/** World height seen at the plane of the ribbon. */
+export const VIEW_HEIGHT = 2 * CAMERA_DISTANCE * Math.tan((FOV * Math.PI) / 360);
+
+/** Scene 2: the ribbon beside the words on a wide screen, above them on a tall one. */
+export function composeMake(aspect: number): { scale: number; position: [number, number] } {
+  const width = VIEW_HEIGHT * aspect;
+  const wide = smoothstep(0.7, 1.3, aspect);
+  return {
+    scale: Math.min(width * mix(0.35, 0.218, wide), VIEW_HEIGHT * 0.42),
+    position: [width * mix(0, 0.212, wide), VIEW_HEIGHT * mix(0.2, 0, wide)],
+  };
+}

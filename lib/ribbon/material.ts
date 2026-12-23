@@ -1,15 +1,21 @@
-import { Color, MeshPhysicalMaterial, type DataTexture, type IUniform } from "three";
-import { SAMPLES } from "./curves";
+import { Color, CustomBlending, MaxEquation, MeshPhysicalMaterial, ShaderMaterial, type DataTexture, type IUniform } from "three";
+import { ROW, SAMPLES } from "./curves";
 
 export type RibbonUniforms = {
   uShapes: IUniform<DataTexture>;
-  /** 1.25 = halfway a quarter of the way from shape 1 to shape 2. */
-  uMorph: IUniform<number>;
+  /** Rows of the two shapes being blended, and how far along the blend is. */
+  uFrom: IUniform<number>;
+  uTo: IUniform<number>;
+  uMix: IUniform<number>;
+  /** How far the ribbon relaxes into the soft band on its way between two shapes. */
+  uSoft: IUniform<number>;
   /** How far the line has been drawn. Past 1 + SWELL the ribbon is complete. */
   uDraw: IUniform<number>;
   /** Position of the travelling highlight, and its strength. */
   uFlow: IUniform<number>;
   uFlowStrength: IUniform<number>;
+  /** Strength of the marigold light that travels with the reader (Scenes 5 and 9). */
+  uBeam: IUniform<number>;
   /** 0 = unlit metal, 1 = fully lit. */
   uLit: IUniform<number>;
   uMarigold: IUniform<Color>;
@@ -20,7 +26,10 @@ export const SWELL = 0.3;
 
 const VERTEX_HEAD = /* glsl */ `
 uniform highp sampler2D uShapes;
-uniform float uMorph;
+uniform float uFrom;
+uniform float uTo;
+uniform float uMix;
+uniform float uSoft;
 uniform float uDraw;
 attribute float aAlong;
 attribute float aEdge;
@@ -31,12 +40,11 @@ varying float vOpen;
 varying float vBend;
 
 vec4 shapeAt(float i, float row) {
-  int shape = int(floor(uMorph));
-  int last = textureSize(uShapes, 0).y / 2 - 1;
   int x = int(mod(i + ${SAMPLES}.0, ${SAMPLES}.0) + 0.5) % ${SAMPLES};
-  vec4 a = texelFetch(uShapes, ivec2(x, min(shape, last) * 2 + int(row)), 0);
-  vec4 b = texelFetch(uShapes, ivec2(x, min(shape + 1, last) * 2 + int(row)), 0);
-  return mix(a, b, fract(uMorph));
+  vec4 a = texelFetch(uShapes, ivec2(x, int(uFrom) * 2 + int(row)), 0);
+  vec4 b = texelFetch(uShapes, ivec2(x, int(uTo) * 2 + int(row)), 0);
+  vec4 soft = texelFetch(uShapes, ivec2(x, ${ROW.soft * 2} + int(row)), 0);
+  return mix(mix(a, b, uMix), soft, uSoft);
 }
 `;
 
@@ -77,6 +85,7 @@ uniform float uDraw;
 uniform float uFlow;
 uniform float uFlowStrength;
 uniform float uLit;
+uniform float uBeam;
 uniform vec3 uMarigold;
 varying float vAlong;
 varying float vEdge;
@@ -125,8 +134,70 @@ float head = exp(-max(uDraw - vAlong, 0.0) * 26.0) * (1.0 - smoothstep(1.0, 1.0 
 totalSpecular *= mix(0.12, 1.0, uLit) * (1.0 + flow * mix(1.6, 0.7, gold));
 totalEmissiveRadiance += uMarigold * gold * (0.34 + 0.3 * flow + 0.9 * head);
 totalEmissiveRadiance += uMarigold * head * 0.1;
+// A light with a clean front and a long tail, brightest where it runs along the polished edge.
+float fromHead = fract(uFlow - vAlong + 0.5) - 0.5;
+float beam = (fromHead < 0.0 ? exp(-fromHead * fromHead * 30000.0) : exp(-fromHead * 34.0)) * uBeam;
+float glow = beam * beam * beam * (0.6 + 0.4 * vCore * vCore);
+totalEmissiveRadiance += uMarigold * mix(glow * 1.1, beam * 2.6, gold);
 vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;
 `;
+
+/**
+ * The ribbon's soft shadow on the paper. The strip is laid flat on the paper
+ * plane, as wide as the ribbon looks from the light plus a penumbra that grows
+ * with its height, so it needs no shadow map and costs almost nothing.
+ */
+export function createShadowMaterial(ribbon: RibbonUniforms) {
+  const uniforms = {
+    uShapes: ribbon.uShapes,
+    uFrom: ribbon.uFrom,
+    uTo: ribbon.uTo,
+    uMix: ribbon.uMix,
+    uSoft: ribbon.uSoft,
+    uPaper: { value: -0.4 },
+    uStrength: { value: 0 },
+  };
+  const material = new ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    // Where the strip overlaps itself at a corner, the darker value wins instead of adding up.
+    blending: CustomBlending,
+    blendEquation: MaxEquation,
+    vertexShader: /* glsl */ `
+      uniform highp sampler2D uShapes; uniform float uFrom; uniform float uTo; uniform float uMix; uniform float uSoft; uniform float uPaper;
+      varying float vSide; varying float vSoft; varying float vFade;
+      vec4 shapeAt(float i, int row) {
+        int x = int(mod(i + ${SAMPLES}.0, ${SAMPLES}.0) + 0.5) % ${SAMPLES};
+        vec4 shape = mix(texelFetch(uShapes, ivec2(x, int(uFrom) * 2 + row), 0), texelFetch(uShapes, ivec2(x, int(uTo) * 2 + row), 0), uMix);
+        return mix(shape, texelFetch(uShapes, ivec2(x, ${ROW.soft * 2} + row), 0), uSoft);
+      }
+      void main() {
+        vec4 c = shapeAt(position.x, 0);
+        mat3 turn = mat3(modelMatrix);
+        vec3 at = (modelMatrix * vec4(c.xyz, 1.0)).xyz;
+        vec2 along = normalize((turn * (shapeAt(position.x + 1.0, 0).xyz - shapeAt(position.x - 1.0, 0).xyz)).xy + 1e-6);
+        vec2 side = vec2(-along.y, along.x);
+        float lift = max(at.z - uPaper, 0.0);
+        vec3 across = turn * normalize(shapeAt(position.x, 1).xyz);
+        float body = abs(dot(across.xy, side)) * c.w * 0.5 + 0.012;
+        float soft = 0.035 + lift * 0.16;
+        vFade = step(1e-5, c.w) * (1.0 - smoothstep(1.4, 2.6, lift));
+        vSide = position.y;
+        vSoft = body / (body + soft);
+        vec2 flat_ = at.xy + vec2(0.32, -0.42) * lift + side * position.y * (body + soft);
+        gl_Position = projectionMatrix * viewMatrix * vec4(flat_, uPaper, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uStrength; varying float vSide; varying float vSoft; varying float vFade;
+      void main() {
+        float d = 1.0 - smoothstep(vSoft * 0.35, 1.0, abs(vSide));
+        float a = d * d * vFade * uStrength * (0.35 + 0.65 * vSoft);
+        gl_FragColor = vec4(vec3(0.05, 0.035, 0.02) * a, a);
+      }`,
+  });
+  return { material, uniforms };
+}
 
 function replaceOnce(source: string, find: string, put: string) {
   if (!source.includes(find)) throw new Error(`Ribbon material: three no longer contains “${find}”`);
@@ -137,7 +208,11 @@ function replaceOnce(source: string, find: string, put: string) {
 export function createRibbonMaterial(shapes: DataTexture) {
   const uniforms: RibbonUniforms = {
     uShapes: { value: shapes },
-    uMorph: { value: 0 },
+    uFrom: { value: 0 },
+    uTo: { value: 0 },
+    uMix: { value: 0 },
+    uSoft: { value: 0 },
+    uBeam: { value: 0 },
     uDraw: { value: 0 },
     uFlow: { value: 0 },
     uFlowStrength: { value: 0 },

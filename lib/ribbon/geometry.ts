@@ -77,21 +77,48 @@ export function buildRibbonGeometry(): BufferGeometry {
   return geometry;
 }
 
+/** A flat strip for the shadow: position is (sample, side, 0). */
+export function buildShadowGeometry(): BufferGeometry {
+  const sides = [-1, -0.5, 0, 0.5, 1];
+  const position: number[] = [];
+  const index: number[] = [];
+  for (let i = 0; i <= SAMPLES; i++) for (const side of sides) position.push(i, side, 0);
+  for (let i = 0; i < SAMPLES; i++) {
+    for (let j = 0; j < sides.length - 1; j++) {
+      const a = i * sides.length + j;
+      const b = a + sides.length;
+      index.push(a, b, a + 1, b, b + 1, a + 1, a, a + 1, b, b, a + 1, b + 1);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array(position), 3));
+  geometry.setIndex(index);
+  return geometry;
+}
+
 /** Two rows per shape: centre + width, then across + thickness. */
 export function buildShapeTexture(shapes: RibbonShape[]): DataTexture {
-  const data = new Float32Array(SAMPLES * 2 * shapes.length * 4);
-  shapes.forEach((shape, row) => {
-    for (let i = 0; i < SAMPLES; i++) {
-      const a = (row * 2 * SAMPLES + i) * 4;
-      const b = a + SAMPLES * 4;
-      data.set(shape.points.subarray(i * 3, i * 3 + 3), a);
-      data[a + 3] = shape.width[i]!;
-      data.set(shape.across.subarray(i * 3, i * 3 + 3), b);
-      data[b + 3] = shape.thickness[i]!;
-    }
-  });
-  const texture = new DataTexture(data, SAMPLES, shapes.length * 2, RGBAFormat, FloatType);
+  const texture = new DataTexture(
+    new Float32Array(SAMPLES * 2 * shapes.length * 4),
+    SAMPLES,
+    shapes.length * 2,
+    RGBAFormat,
+    FloatType,
+  );
   texture.minFilter = texture.magFilter = NearestFilter;
-  texture.needsUpdate = true;
+  shapes.forEach((shape, row) => writeShape(texture, row, shape));
   return texture;
+}
+
+export function writeShape(texture: DataTexture, row: number, shape: RibbonShape) {
+  const data = texture.image.data as Float32Array;
+  for (let i = 0; i < SAMPLES; i++) {
+    const a = (row * 2 * SAMPLES + i) * 4;
+    const b = a + SAMPLES * 4;
+    data.set(shape.points.subarray(i * 3, i * 3 + 3), a);
+    data[a + 3] = shape.width[i]!;
+    data.set(shape.across.subarray(i * 3, i * 3 + 3), b);
+    data[b + 3] = shape.thickness[i]!;
+  }
+  texture.needsUpdate = true;
 }

@@ -304,6 +304,31 @@ html[data-motion="full"] .night-light {
   visibility: hidden;
 }
 
+/* The words sit in a second pinned layer, so the canvas can pass between them and the night. */
+.hero-front {
+  z-index: 10;
+  margin-top: calc(-1 * max(100svh, 34rem));
+}
+.page-canvas > div {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100lvh;
+  z-index: 5;
+  pointer-events: none;
+}
+/* Touch scrolling runs a frame or two ahead of any drawing. The spare canvas above and
+   below keeps the ribbon whole meanwhile. OVERSCAN in JourneyScene.tsx must match. */
+@media (pointer: coarse) {
+  .page-canvas > div {
+    top: -12lvh;
+    height: 124lvh;
+  }
+}
+.home {
+  position: relative;
+  overflow: clip;
+}
+
 /* Shade between the loop and the text, so both stay readable where they cross. */
 .hero-shade {
   position: absolute;
@@ -388,6 +413,379 @@ html[data-tier="low"][data-drawn="now"] .loop-picture path {
   html[data-tier="low"][data-drawn="now"] .loop-line-desktop {
     display: block;
   }
+}
+
+/* A phone held sideways is too short to spare a quarter of its height. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .thumb-bar {
+    display: none;
+  }
+}
+
+/* Scroll films ---------------------------------------------------------- */
+
+.film {
+  height: calc((var(--film-length) + 1) * 100svh);
+}
+.film-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+.film-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: center / cover no-repeat;
+}
+.film-captions {
+  position: relative;
+  height: 100%;
+}
+.film-caption {
+  position: absolute;
+  inset: auto var(--gutter, 1.25rem) 6.5rem;
+}
+.film-caption + .film-caption {
+  opacity: 0;
+}
+.still-only {
+  display: none;
+}
+@media (min-aspect-ratio: 1/1) {
+  .film-caption {
+    inset: 0 auto 0 var(--gutter);
+    display: grid;
+    align-items: center;
+    width: 40%;
+  }
+}
+/* The canvas lies under these words but over the paper. */
+.film-stage {
+  isolation: auto;
+}
+html[data-tier="high"] .film-stage {
+  z-index: 10;
+}
+
+/* Without motion the three beats are simply three rows, each with its picture. */
+html[data-tier="still"] .film,
+html:not([data-tier]) .film,
+html[data-tier="still"] .film-stage,
+html:not([data-tier]) .film-stage {
+  position: static;
+  height: auto;
+}
+html[data-tier="still"] .film-captions,
+html:not([data-tier]) .film-captions {
+  padding-block: 4rem;
+}
+html[data-tier="still"] .film-caption,
+html:not([data-tier]) .film-caption {
+  position: static;
+  display: grid;
+  width: auto;
+  align-items: center;
+  gap: 1rem 2.5rem;
+  padding-block: 2rem;
+  opacity: 1;
+}
+html[data-tier="still"] .still-only,
+html:not([data-tier]) .still-only {
+  display: block;
+}
+@media (min-width: 768px) {
+  html[data-tier="still"] .film-caption,
+  html:not([data-tier]) .film-caption {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+
+/* Before and after ------------------------------------------------------ */
+
+.compare {
+  position: relative;
+  width: 100%;
+  max-width: 22rem;
+  margin-inline: auto;
+  aspect-ratio: 9 / 17;
+  border-radius: 2.4rem;
+  background: var(--color-ink);
+  box-shadow:
+    0 0 0 0.5rem #1b1e2a,
+    0 0 0 0.62rem var(--color-marigold),
+    2.4rem 3rem 4rem -1rem #2a1d0a40;
+  overflow: clip;
+  overflow-clip-margin: 1rem;
+}
+.compare-screen {
+  position: absolute;
+  inset: 0;
+  border-radius: 2.4rem;
+  overflow: hidden;
+}
+.compare-after {
+  clip-path: inset(0 0 0 var(--edge));
+}
+.compare-edge {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  transform: translateX(var(--edge));
+  pointer-events: none;
+}
+.compare-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -7px;
+  width: 14px;
+  background: linear-gradient(to right, var(--color-marigold) 0 2.5px, #4a4f60 2.5px, #a3a7b3 38%, #343847 72%, #1f222e calc(100% - 2.5px), var(--color-marigold) 0);
+}
+.compare-edge span {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin: -1.625rem 0 0 -1.625rem;
+  border-radius: 50%;
+  background: var(--color-marigold);
+  box-shadow: 0 6px 18px #06070f59;
+}
+.compare-edge span::before,
+.compare-edge span::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: solid var(--color-ink);
+  border-width: 0 0 2.5px 2.5px;
+  transform: translate(-0.95rem, -50%) rotate(45deg);
+}
+.compare-edge span::after {
+  transform: translate(0.35rem, -50%) rotate(-135deg);
+}
+.compare input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.compare:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 1.1rem;
+}
+
+/* Steps ----------------------------------------------------------------- */
+
+.steps {
+  position: relative;
+  overflow: clip;
+}
+.step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.25rem;
+  margin-top: 11.5rem;
+}
+.step:first-child {
+  margin-top: 7rem;
+}
+.step-number {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+  background: transparent;
+  transition: background-color var(--t-base) var(--ease-out);
+}
+.step > div,
+.step-number {
+  transition:
+    transform var(--t-slow) var(--ease-out),
+    background-color var(--t-base) var(--ease-out);
+}
+.step[data-reached="false"] > div {
+  transform: translate3d(0, 1.5rem, 0);
+}
+.step[data-reached="true"] .step-number,
+html[data-tier="still"] .step-number,
+html:not([data-tier]) .step-number {
+  background: var(--color-marigold);
+}
+@media (min-width: 768px) {
+  .step {
+    width: 42%;
+    margin-top: 14rem;
+  }
+  .step:nth-child(even) {
+    margin-left: 56%;
+  }
+}
+.steps-flat {
+  position: absolute;
+  inset: 0;
+}
+.steps-light {
+  stroke-dashoffset: calc(var(--tail) - var(--light, 0));
+}
+html[data-tier="still"] .steps-light {
+  display: none;
+}
+
+/* Founder --------------------------------------------------------------- */
+
+.founder {
+  position: relative;
+}
+.founder-night {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(100% 0 0 0);
+}
+/* The horizon is the ribbon's lit edge. */
+.founder-night::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+}
+.founder-night > * {
+  position: relative;
+}
+
+/* Questions ------------------------------------------------------------- */
+
+.question {
+  border-top: 1.5px solid #8d92a659;
+}
+.question:last-child {
+  border-bottom: 1.5px solid #8d92a659;
+}
+.question summary {
+  display: flex;
+  min-height: 4.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 1.1rem;
+  cursor: pointer;
+  list-style: none;
+}
+.question summary::-webkit-details-marker {
+  display: none;
+}
+.question-sign {
+  position: relative;
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+}
+.question-sign::before,
+.question-sign::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1.25px) 0 auto;
+  height: 2.5px;
+  background: var(--color-marigold);
+  transition: transform var(--t-base) var(--ease-out);
+}
+.question-sign::after {
+  transform: rotate(90deg);
+}
+.question[open] .question-sign::after {
+  transform: rotate(0deg);
+}
+
+/* Contact --------------------------------------------------------------- */
+
+.contact {
+  position: relative;
+  padding-block: 9rem 8rem;
+  overflow: clip;
+}
+@media (min-width: 768px) {
+  .contact {
+    padding-block: 15rem 14rem;
+  }
+}
+.field label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.field :is(input, select, textarea) {
+  width: 100%;
+  min-height: 3.1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-ui);
+  background: var(--color-graphite);
+  color: var(--color-bone);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  box-shadow: inset 0 0 0 1.5px #6b7088;
+}
+.field textarea {
+  display: block;
+  resize: vertical;
+}
+.field [aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px var(--color-clay);
+}
+.field-error {
+  margin-top: 0.4rem;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--color-clay);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+/* The rendered picture leaves this much room around the form, matching scripts/render-stills.ts. */
+.contact-picture {
+  display: none;
+  position: absolute;
+  inset: -9.375rem -1.25rem;
+}
+@media (min-width: 768px) {
+  .contact-picture {
+    inset: -9.375rem -12.5rem;
+  }
+}
+html[data-tier="low"] .contact-picture,
+html[data-tier="still"] .contact-picture,
+html:not([data-tier]) .contact-picture {
+  display: block;
+}
+.contact-picture picture {
+  position: absolute;
+  inset: 0;
+  transition: opacity var(--t-slow) var(--ease-inout);
+}
+.contact-picture img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+}
+.contact-picture [data-state="closed"] {
+  opacity: 0;
+}
+.contact[data-sent="true"] [data-state="closed"] {
+  opacity: 1;
+}
+.contact[data-sent="true"] [data-state="open"] {
+  opacity: 0;
 }
 
 /* Footer -------------------------------------------------------------- */

@@ -5,6 +5,9 @@
  */
 export const SAMPLES = 400;
 
+/** Rows of the shape texture. Path, cup and close are measured from the page while it runs. */
+export const ROW = { loop: 0, browser: 1, phone: 2, chart: 3, path: 4, cup: 5, close: 6, soft: 7 } as const;
+
 export type Vec3 = [number, number, number];
 
 export type RibbonShape = {
@@ -74,7 +77,11 @@ export function sampleEvenly(curve: (t: number) => Vec3, count = SAMPLES): Vec3[
 }
 
 export function buildShape(spec: ShapeSpec): RibbonShape {
-  const p = sampleEvenly(spec.curve);
+  return shapeFromPoints(sampleEvenly(spec.curve), spec);
+}
+
+/** Frames, twist and section for a closed line that has already been sampled. */
+export function shapeFromPoints(p: Vec3[], spec: Omit<ShapeSpec, "curve">): RibbonShape {
   const n = p.length;
   const tangent = p.map((_, i) => normalise(sub(p[(i + 1) % n]!, p[(i - 1 + n) % n]!)));
 

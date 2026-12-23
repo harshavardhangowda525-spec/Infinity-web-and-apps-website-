@@ -16,6 +16,9 @@
     "test:e2e": "playwright test",
     "facts": "tsx scripts/facts.ts",
     "render:stills": "tsx scripts/render-stills.ts",
+    "render:screens": "tsx scripts/render-screens.ts",
+    "render:film": "tsx scripts/render-film.ts",
+    "video:film": "tsx scripts/video-to-film.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {

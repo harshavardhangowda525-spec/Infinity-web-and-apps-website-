@@ -12,9 +12,7 @@
 
 **Daylight opens inside the loop.** Night becomes day as a dawn seen through the ribbon, rather than a cross-fade.
 
-**The section after the hero** is Scene 2's wording set as type and rules. The ribbon joins it in Phase 2, and this arrangement stays as its Still tier.
-
-**Low tier** uses a pre-rendered picture that the scroll flies into, with a drawn line for the opening. It becomes a true scroll film when `<ScrollFilm>` arrives in Phase 2.
+**Low tier** uses a pre-rendered picture that the scroll flies into, with a drawn line for the opening. It stays this way: one 17 to 27 KB picture does the job of a film several hundred times its weight.
 
 **High tier differs by bloom, depth of field and resolution.** "Transmission glass" in the ladder does not apply to a metal ribbon.
 
@@ -27,3 +25,25 @@
 **Content Security Policy.** Framing, base address, plugins and form targets are locked down now. The strict script policy arrives in Phase 3 with the forms and admin, where it matters and can be tested together.
 
 **Known warning.** React Three Fiber 9.8 logs that `THREE.Clock` is deprecated. It comes from the library, is harmless, and will go with its next update.
+
+## Phase 2
+
+**One canvas for the whole page.** It lies above every section's ground and below its words. It holds still for the pinned scenes and moves with the page for the path and the form, so touch scrolling never slides the ribbon away from the text. Touch screens get 12% of spare canvas above and below for the same reason.
+
+**The ribbon relaxes between shapes.** A straight blend cuts the corners off each frame on the way. It passes through a loose twisting band instead.
+
+**Film frames are transparent.** The page's own paper shows through them, so the film has no background colour to mismatch. The film and the live scene are drawn by the same code and timing, so the join does not show.
+
+**`<ScrollFilm>` captions carry `data-from` and `data-to`** instead of the `children(progress)` in the brief. The words can then be ordinary server-rendered HTML, and nothing re-renders while scrolling. Tabbing to a hidden caption's link scrolls to it.
+
+**The film is fetched only after the first scroll,** then within 1.5 screens as specified. Scene 2 is that close from the start, and someone who only reads the headline should not pay for it. Fast changes average 16 moments per frame rather than 4, which left visible ghosts.
+
+**Low and Still tiers draw the path as a flat ribbon** from the same points as the 3D one.
+
+**The enquiry form opens a ready-written email** until the enquiry system arrives in Phase 3. The thank-you says so ("One tap left") rather than claiming the message has arrived; the brief's own wording replaces it when that becomes true.
+
+**Left out until confirmed:** what the ₹10,000 includes, the question about working outside Bengaluru, and the Work section. The founder section is type only until there is a photo.
+
+**The thumb bar hides on a phone held sideways,** where it would take a quarter of the screen.
+
+**Sample businesses** are Little Fern Dental and Ironleaf Gym. Both are invented and labelled "Sample design"; the chart says "Sample data".
