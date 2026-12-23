@@ -2,7 +2,7 @@
 
 The website of Infinity Web and Apps, Bengaluru. The full brief is in [PROMPT.md](PROMPT.md); choices made along the way are in [DECISIONS.md](DECISIONS.md).
 
-**Status:** Phases 1 to 3 of 5 are built: the foundation, the full home page journey, and the backend (enquiries, call booking, emails, admin). Nothing is deployed yet.
+**Status:** Phases 1 to 4 of 5 are built: the foundation, the full home page journey, the backend (enquiries, call booking, emails, admin) and all inner pages. Still to come: the legal pages, search-engine files and launch. Nothing is deployed yet.
 
 ## Run it
 
@@ -55,7 +55,7 @@ Then sign in at `/admin`. Once a database address is set, the server answers eve
 | `npm run test:e2e` | Browser tests against the production build (run `npm run build` and `npm run db:local` first) |
 | `npm run db:generate` | Writes a migration after `db/schema.ts` changes |
 | `npm run render:stills` | Re-renders the still pictures from the 3D scenes (needs `npm run dev` running) |
-| `npm run render:film` | Re-renders the scroll film of Scene 2, about 3 minutes (needs `npm run dev` running) |
+| `npm run render:film` | Re-renders the three scroll films, about 20 minutes. Add a name to do one: `npm run render:film -- apps` (needs `npm run dev` running) |
 | `npm run render:screens` | Re-photographs the sample screens inside the ribbon (needs `npm run dev` running) |
 | `npm run video:film -- clip.mp4 name` | Cuts a real video into the same frame folders (needs ffmpeg) |
 
@@ -73,9 +73,31 @@ Its shape is in `lib/ribbon/curves.ts`, its place in the frame and the camera's 
 
 The ribbon's other shapes are in `lib/ribbon/shapes.ts`. The timing of Scene 2 is `BEATS` in `lib/journey.ts`; the 3D, the film and the captions all read it.
 
+## Change an inner page
+
+- The films on `/apps` and `/web-apps`: timing in `lib/films.ts`, the scene in `components/scene/FilmScene.tsx`, the sample screens beside it. Then run `npm run render:screens`, `npm run render:film -- apps web-apps` and `npm run render:stills -- inner`.
+- The trade pages: everything they say is in `content/industries.ts`.
+- The restyle demo: its four homepages are in `components/inner/samples.tsx`.
+- The sample dashboard: its numbers are in `lib/sampleClinic.ts`, shared with the film.
+
 ## Use a real video in a film
 
-Run `npm run video:film -- clip.mp4 my-film`, then point the `src` of a `<ScrollFilm>` at `/films/my-film/`. Films are played frame by frame on a canvas, never by seeking a video, and each must stay under 5 MB on desktop and 1.8 MB on phones. `tests/film.test.ts` checks the Scene 2 film.
+Run `npm run video:film -- clip.mp4 my-film`, then point the `src` of a `<ScrollFilm>` at `/films/my-film/`. Films are played frame by frame on a canvas, never by seeking a video, and each must stay under 5 MB on desktop and 1.8 MB on phones. `tests/film.test.ts` checks all three films.
+
+## Measured, Phase 4
+
+Production build on a cloud machine without a graphics card.
+
+| | Target | Result |
+|---|---|---|
+| Lighthouse mobile performance | 95 | 97 on `/apps` and `/web-apps`; 100 on `/websites`, `/pricing`, `/about`, `/contact` and `/for/dental-clinics` |
+| Accessibility, best practices, search | 95 | 100 on each of those |
+| Largest Contentful Paint / layout shift | 2.5 s / 0.1 | 0.8 to 1.5 s / 0 |
+| JavaScript in the first load | 180 KB | 143 to 152 KB. The two film pages fetch another 53 to 61 KB for scrolling, once readable |
+| Before scrolling | 1.2 MB | 0.2 to 0.4 MB |
+| Film of `/apps`, AVIF / WebP | 5 MB desktop, 1.8 MB phone | 1.2 / 2.2 MB and 0.5 / 1.0 MB |
+| Film of `/web-apps`, AVIF / WebP | 5 MB desktop, 1.8 MB phone | 2.4 / 4.0 MB and 0.9 / 1.5 MB |
+| Scrolling both films, phone size with the processor slowed 4×, and desktop | 45 and 60 fps | 60 fps |
 
 ## Measured, Phase 3
 

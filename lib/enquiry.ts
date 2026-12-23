@@ -30,12 +30,13 @@ export function checkEnquiry(e: Enquiry & { email?: string; consent?: boolean })
   return errors;
 }
 
-export function enquiryText(e: Enquiry): string {
+export function enquiryText(e: Enquiry, extra: Record<string, string> = {}): string {
   return [
     `Name: ${e.name.trim()}`,
     `Phone or WhatsApp: ${e.phone.trim()}`,
     `Business: ${e.business.trim()}`,
     `What I need: ${e.need}`,
+    ...Object.entries(extra).map(([label, value]) => `${label}: ${value}`),
     ...(e.message.trim() ? ["", e.message.trim()] : []),
   ].join("\n");
 }

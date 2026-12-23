@@ -199,3 +199,12 @@ export function closedLoop(size: number, lift: number): RibbonShape {
     thickness: () => 0.022,
   });
 }
+
+/** The loop pulled into a knot, for the page that is not there. */
+export function knotShape(): RibbonShape {
+  const point = (s: number): Vec3 => {
+    const t = s * TAU;
+    return [(Math.sin(t) + 2 * Math.sin(2 * t)) / 3, (Math.cos(t) - 2 * Math.cos(2 * t)) / 3, -0.34 * Math.sin(3 * t)];
+  };
+  return shapeFromPoints(sampleEvenly(point), { twist: (s) => 0.5 + 0.35 * Math.sin(s * TAU * 3), width: () => 0.3, thickness: () => 0.024 });
+}

@@ -16,6 +16,7 @@ export const footerPages = [
   { href: "/web-apps", label: "Web apps and dashboards" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
   { href: "/book", label: "Book a call" },
 ] as const;
 

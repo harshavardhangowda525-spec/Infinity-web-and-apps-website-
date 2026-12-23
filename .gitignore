@@ -13,3 +13,6 @@ next-env.d.ts
 # Written by `next dev`
 /AGENTS.md
 /.local
+
+# Photographs of the sample screens, used only while rendering (npm run render:screens)
+/public/screens/source/

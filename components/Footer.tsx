@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { confirmed, facts } from "@/content/facts";
+import { industries } from "@/content/industries";
 import { clientPortalUrl, footerPages, instagramLink, mailto } from "@/content/site";
 import { hello, telLink, waLink } from "@/lib/phone";
 import { publicContent } from "@/lib/server/content";
@@ -9,14 +10,14 @@ import { MotionSwitch } from "./MotionSwitch";
 const item = "inline-flex min-h-11 items-center decoration-1 underline-offset-4 hover:underline";
 
 export async function Footer() {
-  const { phone, whatsapp } = await publicContent();
+  const { phone, whatsapp, projects } = await publicContent();
   const orbit = confirmed(facts.orbitUrl);
   const email = confirmed(facts.email);
 
   return (
     <footer data-ground-section="ink" className="ground-ink grain relative overflow-hidden pt-24 md:pt-36">
       <div className="shell relative z-10 grid gap-x-10 gap-y-14 md:grid-cols-12">
-        <div className="md:col-span-7">
+        <div className="md:col-span-12 lg:col-span-5">
           <p className="text-xl leading-snug">We reply within one working day.</p>
           <a
             href={mailto("A website for my business")}
@@ -26,9 +27,9 @@ export async function Footer() {
           </a>
         </div>
 
-        <nav aria-label="Footer" className="md:col-span-3">
-          <ul className="grid grid-cols-2 gap-x-6 md:grid-cols-1">
-            {footerPages.map(({ href, label }) => (
+        <nav aria-label="Footer" className="grid gap-x-10 gap-y-8 md:col-span-9 lg:col-span-5 md:grid-cols-2">
+          <ul className="grid grid-cols-2 content-start gap-x-6 md:grid-cols-1">
+            {[...footerPages, ...(projects.length ? [{ href: "/work", label: "Work" }] : [])].map(({ href, label }) => (
               <li key={href}>
                 <Link href={href} className={item}>
                   {label}
@@ -36,9 +37,21 @@ export async function Footer() {
               </li>
             ))}
           </ul>
+          <div>
+            <p className="flex min-h-11 items-center font-semibold">Websites for</p>
+            <ul className="grid grid-cols-2 gap-x-6 md:grid-cols-1">
+              {industries.map(({ slug, plural }) => (
+                <li key={slug}>
+                  <Link href={`/for/${slug}`} className={item}>
+                    {plural}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </nav>
 
-        <ul className="grid grid-cols-2 content-start gap-x-6 md:col-span-2 md:grid-cols-1">
+        <ul className="grid grid-cols-2 content-start gap-x-6 md:col-span-3 lg:col-span-2 md:grid-cols-1">
           {phone && (
             <li>
               <a href={telLink(phone)} className={item}>

@@ -12,15 +12,17 @@ export function ThumbBar({ children }: { children: ReactNode }) {
   useEffect(() => {
     const el = bar.current;
     if (!el) return;
-    // The booking page is where this bar would lead.
-    if (pathname.startsWith("/book")) {
+    // The booking page is where this bar would lead, and the contact page is a form already.
+    if (pathname.startsWith("/book") || pathname === "/contact") {
       el.dataset.shown = "false";
       return;
     }
     // The hero runs on beneath the section that follows it, so watch that section instead.
     const reading = document.getElementById("hero")?.nextElementSibling;
     const footer = document.querySelector("footer");
-    let pastHero = !reading;
+    // An inner page opens with the same two buttons; the bar takes over once they have scrolled away.
+    const actions = reading ? null : document.querySelector("[data-actions]");
+    let pastHero = !reading && !actions;
     let atFooter = false;
     let typing = false;
     const update = () => {
@@ -29,12 +31,14 @@ export function ThumbBar({ children }: { children: ReactNode }) {
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (entry.target === reading) pastHero = entry.isIntersecting || entry.boundingClientRect.top < 0;
+        if (entry.target === actions) pastHero = !entry.isIntersecting;
         if (entry.target === footer) atFooter = entry.isIntersecting;
       }
       update();
       // A section that only touches the bottom edge of the screen has not been reached yet.
     }, { rootMargin: "0px 0px -8px" });
     if (reading) observer.observe(reading);
+    if (actions) observer.observe(actions);
     if (footer) observer.observe(footer);
     const onFocus = (event: FocusEvent) => {
       typing = event.type === "focusin" && (event.target as Element).matches("input, textarea, select");

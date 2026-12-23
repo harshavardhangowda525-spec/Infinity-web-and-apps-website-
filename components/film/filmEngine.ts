@@ -19,7 +19,7 @@ function frameExtension() {
   return extension;
 }
 
-type Options = Pick<ScrollFilmProps, "src" | "frameCount" | "focal" | "onProgress">;
+type Options = Pick<ScrollFilmProps, "src" | "frameCount" | "focal" | "onProgress" | "opening">;
 
 export function startFilm(wrapper: HTMLElement, canvas: HTMLCanvasElement | null, options: RefObject<Options>): () => void {
   const captions = [...wrapper.querySelectorAll<HTMLElement>("[data-from]")].map((el) => ({
@@ -49,7 +49,7 @@ export function startFilm(wrapper: HTMLElement, canvas: HTMLCanvasElement | null
     {
       progress: 1,
       ease: "none",
-      scrollTrigger: { trigger: wrapper, start: "top 35%", end: "bottom bottom", scrub: 0.6 },
+      scrollTrigger: { trigger: wrapper, start: options.current?.opening ? "top top" : "top 35%", end: "bottom bottom", scrub: 0.6 },
       onUpdate: () => {
         caption();
         draw();
@@ -109,11 +109,11 @@ function play(
   };
   onDraw(() => draw());
 
-  const load = async () => {
+  const load = async (only?: number) => {
     if (loading) return;
     const run = (loading = new AbortController());
     const type = await frameExtension();
-    const queue = loadOrder(count()).filter((i) => !frames[i]);
+    const queue = only === undefined ? loadOrder(count()).filter((i) => !frames[i]) : [only];
     const which = variant;
     const worker = async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
@@ -131,6 +131,10 @@ function play(
       }
     };
     await Promise.all(Array.from({ length: PARALLEL }, worker));
+    if (only !== undefined && loading === run) {
+      loading = null;
+      if (near) void load();
+    }
   };
   const release = () => {
     loading?.abort();
@@ -149,6 +153,7 @@ function play(
       release();
       variant = next;
       if (near) void load();
+      else if (options.current!.opening) void load(0);
     }
     canvas.width = Math.round(box.width * dpr);
     canvas.height = Math.round(box.height * dpr);
@@ -172,6 +177,7 @@ function play(
     approach.observe(wrapper);
     depart.observe(wrapper);
   };
+  if (window.scrollY === 0 && options.current!.opening) void load(0);
   if (window.scrollY > 0) watch();
   else window.addEventListener("scroll", watch, { once: true, passive: true });
 

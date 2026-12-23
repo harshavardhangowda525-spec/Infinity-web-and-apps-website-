@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { headers } from "next/headers";
 import { siteUrl } from "@/content/site";
+import { arrivalScript } from "@/lib/arrival";
 import { publicContent } from "@/lib/server/content";
 import { bootScript } from "@/lib/tier";
 import "./globals.css";
@@ -50,7 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en-IN" className={`${unbounded.variable} ${hanken.variable} ${rupee.variable}`} suppressHydrationWarning>
       <head>
-        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `${bootScript};${arrivalScript}` }} />
       </head>
       <body>{children}</body>
     </html>

@@ -73,3 +73,23 @@
 **Pictures of projects are files in `public/`,** not uploads. An upload service is one more account and cost, for a handful of pictures.
 
 **Known: four moderate `npm audit` notes** come from the build tool of drizzle-kit. It runs only on a developer's machine, never on the server.
+
+## Phase 4
+
+**The two new films play on every moving tier.** On the home page the strongest computers get live 3D and the rest get the film. On `/apps` and `/web-apps` everyone gets the film, so these pages carry no 3D code at all. Only the first frame is fetched on arrival; the rest follow the first scroll.
+
+**The real dashboard comes straight after the film,** not inside its last frame. A picture that turns into live controls under the finger is hard to follow and impossible to reach by keyboard. It shows the same clinic, the same day and the same numbers as the film.
+
+**The restyle demo is four separate layouts,** not one in four colours. What is typed stays in the visitor's own tab until they send the enquiry, and the form shows what goes along, with a button to remove it. The salon sample uses the device's own serif, so no extra font is downloaded.
+
+**Work does not exist until a project is published.** The page answers "not found" and no menu mentions it. The first project published in the admin makes both appear.
+
+**What the trade pages say is in `content/industries.ts`,** not in the admin. It is copy, not a business fact, and each trade's text belongs together. Health pages promise no result and tell no patient's story.
+
+**Pricing has no estimator and no starting prices,** because no numbers have been supplied. Yearly costs, payment terms and GST each have a place on the page that appears once confirmed.
+
+**The thumb bar stays away while the same two buttons are on screen,** and on the contact page, which is a form already.
+
+**Links to the privacy policy and terms wait** for those pages, in Phase 5.
+
+**New invented businesses,** always labelled as samples: Copper Comb Salon, Banyan Street Store, Stillwater Physiotherapy, Little Fern Clinic. The handwriting font Caveat only appears in the photographed register and is never sent to visitors.

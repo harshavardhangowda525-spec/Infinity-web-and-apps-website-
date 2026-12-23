@@ -3,7 +3,7 @@ import { RenderStage } from "@/components/scene/RenderStage";
 
 export const metadata = { robots: { index: false } };
 
-const scenes = ["hero", "make", "shape", "contact"] as const;
+const scenes = ["hero", "make", "shape", "contact", "apps", "web-apps", "phone", "knot"] as const;
 
 /** Development only: shows one scene at a fixed size for the render scripts. */
 export default async function RenderPage({ params }: { params: Promise<{ scene: string }> }) {

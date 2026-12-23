@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { publicContent } from "@/lib/server/content";
 
 /**
@@ -20,11 +21,16 @@ export async function Work() {
             )}
             <h2 className="display mt-10 text-[clamp(2rem,6vw,5rem)]">{client}</h2>
             <p className="mt-4 max-w-[36rem] text-xl leading-normal">{built}</p>
-            {url && (
-              <a href={url} className="link mt-3">
-                Visit the site
-              </a>
-            )}
+            <div className="mt-3 flex flex-wrap gap-x-8">
+              <Link href={`/work/${slug}`} className="link">
+                See the project
+              </Link>
+              {url && (
+                <a href={url} className="link">
+                  Visit the site
+                </a>
+              )}
+            </div>
           </article>
         ))}
       </div>

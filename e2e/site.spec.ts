@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const pages = ["/", "/websites", "/apps", "/web-apps", "/pricing", "/about", "/book"];
+const pages = ["/", "/websites", "/apps", "/web-apps", "/pricing", "/about", "/contact", "/book", "/for/dental-clinics", "/for/physiotherapy", "/for/gyms", "/for/salons"];
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 
 test("the words, the price and the links are in the HTML before any script runs", async ({ request }) => {
@@ -47,7 +47,7 @@ test("without a database there is no admin, no calendar and no timer", async ({ 
 });
 
 test("the render route is not public", async ({ request }) => {
-  for (const path of ["/render/hero", "/render/make", "/render/screen/phone"]) {
+  for (const path of ["/render/hero", "/render/make", "/render/apps", "/render/web-apps", "/render/knot", "/render/screen/phone"]) {
     expect((await request.get(path)).status(), path).toBe(404);
   }
 });
@@ -210,4 +210,114 @@ test("the canvas follows the journey: held in the window for the loop, moving wi
   await page.evaluate(() => document.getElementById("steps")!.scrollIntoView({ behavior: "instant" }));
   await expect(host).toHaveCSS("position", "absolute");
   await expect(page.locator("canvas")).toHaveCount(2);
+});
+
+test("a page that does not exist says so, and leads home", async ({ page }) => {
+  for (const path of ["/nothing-here", "/for/astronauts", "/work", "/work/anything"]) {
+    expect((await page.goto(path))!.status(), path).toBe(404);
+    await expect(page.getByRole("heading", { level: 1, name: "This page got tangled." })).toBeVisible();
+  }
+  await expect(page.getByRole("link", { name: "Work", exact: true })).toHaveCount(0);
+  await page.getByRole("link", { name: "Go to the home page" }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("the sample homepage takes the visitor's name and trade, and goes with the enquiry", async ({ page }) => {
+  await page.goto("/for/gyms");
+  await page.getByRole("link", { name: "Try a sample with your name on it" }).click();
+  await expect(page).toHaveURL(/\/websites\?type=gym#try$/);
+  await expect(page.getByRole("radio", { name: "Gym" })).toBeChecked();
+  const requests: string[] = [];
+  page.on("request", (request) => ["POST", "PUT"].includes(request.method()) && requests.push(request.url()));
+  await page.getByLabel("Your business name").fill("Rao & <b>Sons</b>");
+  for (const kind of ["Clinic", "Salon", "Shop", "Gym"]) {
+    await page.locator(".pick", { hasText: kind }).click();
+    await expect(page.getByRole("img", { name: `A sample homepage for Rao & <b>Sons</b>, designed for a ${kind.toLowerCase()}.` })).toBeVisible();
+    await expect(page.locator(".ribbon-screen")).toContainText("Rao & <b>Sons</b>");
+  }
+  expect(requests, "nothing leaves the browser").toEqual([]);
+  await page.getByRole("button", { name: "Send it to us" }).click();
+  await expect(page).toHaveURL(/\/contact$/);
+  await expect(page.getByText("your sample gym homepage for Rao & <b>Sons</b>")).toBeVisible();
+  await expect(page.getByLabel("Business name")).toHaveValue("Rao & <b>Sons</b>");
+  await expect(page.getByLabel("What you need")).toHaveValue("Website");
+  await page.reload();
+  await expect(page.getByLabel("Business name")).toHaveValue("Rao & <b>Sons</b>");
+  await page.getByRole("button", { name: /^Remove/ }).click();
+  await expect(page.getByText("your sample gym homepage")).toHaveCount(0);
+});
+
+test("the longest name fits every sample on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/websites?tier=low");
+  for (const name of ["Venkataramanappasrinivasamurthyandbrothers", "Sri Lakshmi Venkateshwara Physiotherapy"]) {
+    await page.getByLabel("Your business name").fill(name);
+    for (const kind of ["Clinic", "Gym", "Salon", "Shop"]) {
+      await page.locator(".pick", { hasText: kind }).click();
+      const spill = await page.locator(".restyled").evaluate((el) => [el, ...el.querySelectorAll("p, b, div")].filter((x) => x.scrollWidth > x.clientWidth + 1 && x.clientWidth > 0 && getComputedStyle(x).display !== "inline").map((x) => x.className));
+      expect(spill, `${name}, ${kind}`).toEqual([]);
+    }
+  }
+});
+
+test("the dashboard answers to the keyboard", async ({ page }) => {
+  await page.goto("/web-apps?tier=still");
+  const total = page.locator("dd").first();
+  await expect(total).toHaveText("12");
+  await page.getByLabel("Treatment").selectOption("Braces");
+  await expect(total).toHaveText("2");
+  await expect(page.getByRole("list", { name: "Appointments today" }).getByRole("listitem")).toHaveCount(2);
+  await page.getByRole("radio", { name: "Day" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Month" })).toBeChecked();
+  await expect(page.locator(".chart-bar")).toHaveCount(31);
+  await expect(page.locator("#try").getByText("Sample data")).toBeVisible();
+});
+
+for (const [path, film, heading] of [
+  ["/apps", "apps", "Ordering"],
+  ["/web-apps", "web-apps", "Now one"],
+] as const) {
+  test(`${path} opens on its film, and on a still when motion is reduced`, async ({ page, browser }) => {
+    const asked: string[] = [];
+    page.on("request", (request) => request.url().includes("/films/") && asked.push(request.url()));
+    await page.goto(`${path}?tier=low`);
+    await expect.poll(() => asked.length).toBe(1);
+    expect(asked[0]).toContain(`/films/${film}/desktop/000`);
+    await expect(page.locator("h1")).toBeVisible();
+    await toFilm(page, 1);
+    await expect.poll(async () => Number(await page.locator(".film-canvas").getAttribute("data-frame"))).toBe(119);
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+
+    const calm = await (await browser.newContext({ reducedMotion: "reduce" })).newPage();
+    const frames: string[] = [];
+    calm.on("request", (request) => request.url().includes("/films/") && frames.push(request.url()));
+    await calm.goto(path);
+    await calm.waitForTimeout(600);
+    await expect(calm.locator(".still-only img").first()).toBeVisible();
+    await expect(calm.locator(".film-caption", { has: calm.getByRole("heading", { name: heading, exact: true }) })).toHaveCSS("opacity", "1");
+    expect(frames).toEqual([]);
+  });
+}
+
+test("no words lie on top of other words, at tablet and small laptop widths", async ({ page }) => {
+  for (const width of [768, 820, 1024, 1180]) {
+    await page.setViewportSize({ width, height: 1180 });
+    for (const path of ["/pricing", "/about", "/contact", "/for/physiotherapy"]) {
+      await page.goto(`${path}?tier=still`);
+      const clashes = await page.evaluate(() => {
+        const words = [...document.querySelectorAll<HTMLElement>("main h1, main h2, main h3, main p, main dt, main dd, main a, main label, footer p, footer a")]
+          .filter((el) => !el.closest(".trap, .sr-only") && el.checkVisibility() && el.textContent!.trim())
+          .map((el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            return { el, box: range.getBoundingClientRect() };
+          });
+        return words.flatMap(({ el, box: a }, i) =>
+          words.slice(i + 1).filter(({ el: other, box: b }) => !el.contains(other) && !other.contains(el) && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 6).map(({ el: other }) => `${el.textContent!.trim().slice(0, 30)} / ${other.textContent!.trim().slice(0, 30)}`),
+        );
+      });
+      expect(clashes, `${path} at ${width}`).toEqual([]);
+    }
+  }
 });

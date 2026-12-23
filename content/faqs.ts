@@ -41,3 +41,20 @@ export const homeFaqs: Faq[] = [
     published: confirmed(facts.outsideBengaluru) === true,
   },
 ];
+
+/** Shown on /pricing until questions for that page are saved in the admin. */
+export const pricingFaqs: Omit<Faq, "published">[] = [
+  {
+    question: "What if I ask for something extra halfway through?",
+    answer: "We tell you what it would cost first. Nothing is added to the price until you have said yes.",
+  },
+  {
+    question: "Can I start with a website and add a shop or an app later?",
+    answer: "Yes. Begin with what you need now. The shop or the app gets its own fixed quote when you want it.",
+  },
+  {
+    question: "Why is there no price here for an app or a dashboard?",
+    answer:
+      "Because the honest answer depends on what it has to do. One that takes bookings and one that takes payments, tracks deliveries and talks to your accounts are very different amounts of work. After one call you get a fixed quote, not a range.",
+  },
+];

@@ -1,6 +1,9 @@
 /**
  * Renders the composed stills from the project's own 3D scenes.
- * Needs `npm run dev` running in another terminal, then: npm run render:stills
+ * Needs `npm run dev` running in another terminal, then:
+ *   npm run render:stills                 every picture
+ *   npm run render:stills -- inner        only loops, shapes, contact or inner
+ * The inner pages also need `npm run render:screens` first.
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import sharp from "sharp";
@@ -69,5 +72,34 @@ async function contact() {
   }
 }
 
-await Promise.all([loops(), shapes(), contact()]);
+/** The inner pages: moments of the two films for visitors without motion, a phone for each trade, and the knot. */
+const MOMENTS = { apps: [0, 0.38, 0.55, 0.96], "web-apps": [0, 0.36, 1] };
+const TRADES = ["dental", "physio", "gym-floor", "salon"];
+
+async function inner() {
+  const view = { viewport: { width: 600, height: 450 }, deviceScaleFactor: 2 };
+  const moments = Object.entries(MOMENTS).map(async ([film, at]) => {
+    const page = await browser.newPage(view);
+    await openScene(page, `${film}?centre`);
+    for (const [i, p] of at.entries()) {
+      await page.evaluate((value) => window.__setProgress!(value), p);
+      await page.waitForTimeout(800);
+      await save(await page.screenshot({ omitBackground: true }), `${film}-${i}`);
+    }
+    await page.close();
+  });
+  const single = async (scene: string, name: string, size: { width: number; height: number }) => {
+    const page = await browser.newPage({ ...view, viewport: size });
+    await openScene(page, scene);
+    await save(await page.screenshot({ omitBackground: true }), name);
+    await page.close();
+  };
+  await Promise.all(moments);
+  await Promise.all(TRADES.map((trade) => single(`phone?screen=${trade}`, `trade-${trade}`, { width: 480, height: 720 })));
+  await single("knot", "knot", { width: 640, height: 640 });
+}
+
+const parts = { loops, shapes, contact, inner };
+const asked = process.argv.slice(2);
+await Promise.all(Object.entries(parts).map(([name, run]) => (asked.length === 0 || asked.includes(name) ? run() : undefined)));
 await browser.close();

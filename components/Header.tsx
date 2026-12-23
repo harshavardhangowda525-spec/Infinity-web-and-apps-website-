@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { navigation } from "@/content/site";
 import { LoopMark } from "./LoopMark";
 
 /** Colours itself to the section beneath it, and steps aside while reading downwards. */
-export function Header() {
+export function Header({ navigation }: { navigation: readonly { href: string; label: string }[] }) {
   const header = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
@@ -37,16 +36,20 @@ export function Header() {
       queued ||= requestAnimationFrame(update);
     };
     update();
+    // The hero turns from night to day by itself, sometimes just after the last scroll event.
+    const turned = new MutationObserver(queue);
+    turned.observe(document.body, { subtree: true, attributeFilter: ["data-ground-section"] });
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue, { passive: true });
     return () => {
       cancelAnimationFrame(queued);
+      turned.disconnect();
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
     };
   }, [pathname]);
 
-  const current = (href: string) => (pathname === href ? "page" : undefined);
+  const current = (href: string) => (pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined);
 
   return (
     <header ref={header} className="site-header" data-ground="ink" data-solid="false" data-hidden="false">

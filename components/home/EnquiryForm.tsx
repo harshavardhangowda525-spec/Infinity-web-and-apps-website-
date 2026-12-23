@@ -6,6 +6,8 @@ import { Consent, EnquiryFields } from "@/components/form/Fields";
 import { useEnquiryForm } from "@/components/form/useEnquiryForm";
 import { confirmed, facts } from "@/content/facts";
 import { mailto } from "@/content/site";
+import { keepDesign } from "@/lib/design";
+import { designChoices } from "@/lib/designKinds";
 import { enquiryText } from "@/lib/enquiry";
 import { journey } from "@/lib/journey";
 import { waLink } from "@/lib/phone";
@@ -16,7 +18,7 @@ const away = "We could not reach the server, so nothing was sent. Please check y
  * `stored` is false only when no database is connected. Sending then hands the
  * finished message to the visitor's own email app, and says so.
  */
-export function EnquiryForm({ whatsapp, stored }: { whatsapp: string | null; stored: boolean }) {
+export function EnquiryForm({ whatsapp, stored, title = "Tell us about your business" }: { whatsapp: string | null; stored: boolean; title?: string | null }) {
   const state = useEnquiryForm();
   const { values } = state;
   const [stage, setStage] = useState<"open" | "sending" | "sent" | "handed over">("open");
@@ -36,8 +38,9 @@ export function EnquiryForm({ whatsapp, stored }: { whatsapp: string | null; sto
     };
   }, [finished]);
 
-  const byEmail = mailto(`Enquiry from ${values.business.trim() || values.name.trim() || "the website"}`, enquiryText(values));
-  const byWhatsapp = whatsapp && waLink(whatsapp, enquiryText(values));
+  const text = enquiryText(values, state.design ? designChoices(state.design) : {});
+  const byEmail = mailto(`Enquiry from ${values.business.trim() || values.name.trim() || "the website"}`, text);
+  const byWhatsapp = whatsapp && waLink(whatsapp, text);
 
   const finish = (as: "sent" | "handed over") => {
     setHeight(document.getElementById("contact-card")?.offsetHeight);
@@ -56,7 +59,10 @@ export function EnquiryForm({ whatsapp, stored }: { whatsapp: string | null; sto
     }
     setStage("sending");
     const answer = await sendEnquiry(state.payload(form)).catch(() => ({ ok: false, problem: away }) as const);
-    if (answer.ok) return finish("sent");
+    if (answer.ok) {
+      finish("sent");
+      return keepDesign(null);
+    }
     setStage("open");
     setProblem(answer.problem ?? "");
     if ("errors" in answer && answer.errors) state.show(form, answer.errors);
@@ -99,8 +105,12 @@ export function EnquiryForm({ whatsapp, stored }: { whatsapp: string | null; sto
 
   return (
     <form method="post" noValidate onSubmit={submit}>
-      <h2 className="display text-[clamp(1.875rem,4.2vw,2.75rem)]">Tell us about your business</h2>
-      <p className="mb-7 mt-3 text-mist">We reply within one working day.</p>
+      {title && (
+        <>
+          <h2 className="display text-[clamp(1.875rem,4.2vw,2.75rem)]">{title}</h2>
+          <p className="mb-7 mt-3 text-mist">We reply within one working day.</p>
+        </>
+      )}
       <EnquiryFields state={state} />
       <Consent state={state} />
       <div role="alert">

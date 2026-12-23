@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { chooseTier, isTier, MOTION_KEY, stepDown, type MotionPreference, type Tier } from "./tier";
 
 type Current = Tier | "pending";
@@ -91,3 +91,12 @@ const readMotion = () => root().dataset.motion as MotionPreference;
 
 export const useTier = () => useSyncExternalStore<Current>(subscribe, readTier, () => "pending");
 export const useMotion = () => useSyncExternalStore<MotionPreference>(subscribe, readMotion, () => "full");
+
+/** For pages without the 3D scene, which otherwise makes the choice. */
+export function useFilmMode(): "film" | "still" {
+  const tier = useTier();
+  useEffect(() => {
+    if (readTier() === "pending") detectTier();
+  }, []);
+  return tier === "still" || tier === "pending" ? "still" : "film";
+}

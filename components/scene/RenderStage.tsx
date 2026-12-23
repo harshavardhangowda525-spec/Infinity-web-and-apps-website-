@@ -3,12 +3,14 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo } from "react";
 import { Euler, PerspectiveCamera, Vector3 } from "three";
+import type { FilmName } from "./FilmScene";
 import { journey } from "@/lib/journey";
 import { CAMERA_DISTANCE, compose, FOV, PASSAGE } from "@/lib/ribbon/compose";
 import { lemniscate, sampleEvenly } from "@/lib/ribbon/curves";
 
 const StageCanvas = dynamic(() => import("./StageCanvas"), { ssr: false });
 const JourneyScene = dynamic(() => import("./JourneyScene").then((module) => module.JourneyScene), { ssr: false });
+const FilmScene = dynamic(() => import("./FilmScene").then((module) => module.FilmScene), { ssr: false });
 
 declare global {
   interface Window {
@@ -40,7 +42,7 @@ function outline() {
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
-export function RenderStage({ scene }: { scene: "hero" | "make" | "shape" | "contact" }) {
+export function RenderStage({ scene }: { scene: "hero" | "make" | "shape" | "contact" | FilmName }) {
   useEffect(() => {
     const set = (p: number) => {
       if (scene === "hero") journey.hero = p;
@@ -86,7 +88,15 @@ export function RenderStage({ scene }: { scene: "hero" | "make" | "shape" | "con
       return btoa(text);
     };
   }, [scene]);
-  const content = useMemo(() => <JourneyScene intro={false} lively={false} only={scene} />, [scene]);
+  const content = useMemo(
+    () =>
+      scene === "hero" || scene === "make" || scene === "shape" || scene === "contact" ? (
+        <JourneyScene intro={false} lively={false} only={scene} />
+      ) : (
+        <FilmScene name={scene} />
+      ),
+    [scene],
+  );
   return (
     <div className="fixed inset-0">
       {/* Only the scene belongs in the picture. */}

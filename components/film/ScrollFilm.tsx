@@ -12,6 +12,8 @@ export type ScrollFilmProps = {
   focal?: Record<FilmVariant, [number, number]>;
   /** Scrub length, in viewport heights. */
   length: number;
+  /** The page begins with this film: its first frame is fetched at once and it starts with the first scroll. */
+  opening?: boolean;
   /** Shown until the first frame is ready. */
   poster?: string;
   /** What the film shows, for people who cannot see it. Leave out when the captions already say it. */
@@ -32,12 +34,12 @@ export type ScrollFilmProps = {
 };
 
 /** A film the visitor plays by scrolling. Frames are drawn to a canvas; no video is ever seeked. */
-export function ScrollFilm({ src, frameCount, focal, length, poster, alt, mode = "film", id, onProgress, children }: ScrollFilmProps) {
+export function ScrollFilm({ src, frameCount, focal, length, poster, alt, mode = "film", id, opening = false, onProgress, children }: ScrollFilmProps) {
   const wrapper = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const latest = useRef({ src, frameCount, focal, onProgress });
+  const latest = useRef({ src, frameCount, focal, onProgress, opening });
   useEffect(() => {
-    latest.current = { src, frameCount, focal, onProgress };
+    latest.current = { src, frameCount, focal, onProgress, opening };
   });
 
   useEffect(() => {

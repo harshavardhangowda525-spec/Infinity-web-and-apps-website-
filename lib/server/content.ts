@@ -23,7 +23,7 @@ function builtIn(): PublicContent & { allFaqs: Faq[] } {
     websitePrice: facts.websitePrice.value,
     otherPrices: confirmed(facts.otherPrices),
     websiteIncludes: confirmed(facts.websiteIncludes),
-    projects: (confirmed(facts.projects) ?? []).map((p, i) => ({ slug: `project-${i}`, client: p.client, built: p.built, url: p.url, film: p.film ?? "" })),
+    projects: (confirmed(facts.projects) ?? []).map((p, i) => ({ slug: `project-${i}`, client: p.client, built: p.built, url: p.url, film: p.film ?? "", title: "", body: "", services: "", year: null })),
     testimonials: [],
     faqs: {},
     allFaqs: homeFaqs.map((faq) => ({ ...faq, page: "home" })),
@@ -56,7 +56,7 @@ async function read(): Promise<PublicContent> {
     otherPrices: values.otherPrices || base.otherPrices,
     websiteIncludes: values.websiteIncludes?.length ? values.websiteIncludes : base.websiteIncludes,
     projects: shownProjects.length
-      ? shownProjects.map((p) => ({ slug: p.slug, client: p.clientName, built: p.summary, url: p.liveUrl, film: p.cover }))
+      ? shownProjects.map((p) => ({ slug: p.slug, client: p.clientName, built: p.summary, url: p.liveUrl, film: p.cover, title: p.title, body: p.body, services: p.services, year: p.year }))
       : base.projects,
     testimonials: shownTestimonials.map(({ quote, person, business }) => ({ quote, person, business })),
     allFaqs,

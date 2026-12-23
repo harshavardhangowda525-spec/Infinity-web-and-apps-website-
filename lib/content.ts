@@ -6,7 +6,7 @@ export type PublicContent = {
   websitePrice: string;
   otherPrices: string | null;
   websiteIncludes: string[] | null;
-  projects: { slug: string; client: string; built: string; url: string; film: string }[];
+  projects: { slug: string; client: string; built: string; url: string; film: string; title: string; body: string; services: string; year: number | null }[];
   testimonials: { quote: string; person: string; business: string }[];
   faqs: Record<string, { question: string; answer: string }[]>;
 };

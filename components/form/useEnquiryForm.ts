@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { arrivalNow } from "@/lib/arrival";
+import { useDesign } from "@/lib/design";
+import { designChoices } from "@/lib/designKinds";
 import { checkEnquiry, consent, type Enquiry, type EnquiryErrors } from "@/lib/enquiry";
 
 export type Values = Enquiry & { email: string; consent: boolean };
@@ -9,7 +11,10 @@ const empty: Values = { name: "", phone: "", business: "", need: "", message: ""
 
 /** State shared by every form that starts a conversation. What was typed is never thrown away on a failure. */
 export function useEnquiryForm() {
-  const [values, setValues] = useState(empty);
+  const design = useDesign();
+  // What a design from /websites already says is filled in, until the visitor types something else.
+  const [typed, setTyped] = useState<Partial<Values>>({});
+  const values: Values = { ...empty, ...(design && { business: design.business, need: "Website" }), ...typed };
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const opened = useRef(0);
   const submissionId = useRef("");
@@ -32,7 +37,7 @@ export function useEnquiryForm() {
     name: key,
     value: values[key],
     onChange: (event: { target: { value: string } }) => {
-      setValues((old) => ({ ...old, [key]: event.target.value }));
+      setTyped((old) => ({ ...old, [key]: event.target.value }));
       if (errors[key]) setErrors((old) => ({ ...old, [key]: undefined }));
     },
     "aria-invalid": errors[key] ? true : undefined,
@@ -41,11 +46,12 @@ export function useEnquiryForm() {
 
   return {
     values,
+    design,
     errors,
     field,
     show,
     setConsent(given: boolean) {
-      setValues((old) => ({ ...old, consent: given }));
+      setTyped((old) => ({ ...old, consent: given }));
       setErrors((old) => ({ ...old, consent: undefined }));
     },
     clearError: (key: keyof EnquiryErrors) => setErrors((old) => ({ ...old, [key]: undefined })),
@@ -60,6 +66,7 @@ export function useEnquiryForm() {
         website: form.querySelector<HTMLInputElement>(".trap input")?.value ?? "",
         took: Math.round(performance.now() - opened.current),
         arrival: arrivalNow(),
+        ...(design && { designChoices: designChoices(design) }),
       };
     },
   };

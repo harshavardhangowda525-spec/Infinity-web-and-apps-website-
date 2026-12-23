@@ -43,10 +43,10 @@ describe("cover", () => {
   });
 });
 
-describe("the rendered film", () => {
+describe.each(["make", "apps", "web-apps"])("the rendered film %s", (film) => {
   const variants = [["desktop", 120, 5], ["phone", 72, 1.8]] as const;
   it.each(variants)("%s has all %i frames in both formats, within %f MB", (name, frames, limit) => {
-    const folder = `public/films/make/${name}`;
+    const folder = `public/films/${film}/${name}`;
     for (const type of ["avif", "webp"]) {
       let weight = 0;
       for (let i = 0; i < frames; i++) {

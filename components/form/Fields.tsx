@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { keepDesign } from "@/lib/design";
+import { kinds } from "@/lib/designKinds";
 import { consent, limits, needs } from "@/lib/enquiry";
 import type { EnquiryFormState } from "./useEnquiryForm";
 
@@ -18,9 +20,19 @@ export function Field({ name, label, error, hint, children }: { name: string; la
 }
 
 export function EnquiryFields({ state, email = false }: { state: EnquiryFormState; email?: boolean }) {
-  const { field, errors } = state;
+  const { field, errors, design } = state;
   return (
     <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+      {design && (
+        <div className="flex items-center justify-between gap-4 border-y-2 border-marigold py-2 sm:col-span-2">
+          <p className="min-w-0 break-words leading-snug">
+            Goes with this: your sample {kinds[design.kind].toLowerCase()} homepage{design.business && ` for ${design.business}`}
+          </p>
+          <button type="button" className="link shrink-0" onClick={() => keepDesign(null)}>
+            Remove
+          </button>
+        </div>
+      )}
       <Field name="name" label="Name" error={errors.name}>
         <input {...field("name")} autoComplete="name" maxLength={limits.name} />
       </Field>

@@ -6,6 +6,7 @@ import { sendBooking } from "@/app/actions";
 import { Consent, EnquiryFields } from "@/components/form/Fields";
 import { useEnquiryForm } from "@/components/form/useEnquiryForm";
 import { mailto } from "@/content/site";
+import { designChoices } from "@/lib/designKinds";
 import { enquiryText } from "@/lib/enquiry";
 import { istDay, istTime } from "@/lib/time";
 import { SlotPicker, useOwnTime } from "./SlotPicker";
@@ -98,7 +99,7 @@ export function BookingForm({ slots: first }: { slots: string[] }) {
           {problem && (
             <div className="form-problem">
               <p>{problem}</p>
-              <a href={mailto("Please call me", `${enquiryText(state.values)}${slot ? `\nTime I'd like: ${when(slot)}` : ""}`)} className="link">
+              <a href={mailto("Please call me", `${enquiryText(state.values, state.design ? designChoices(state.design) : {})}${slot ? `\nTime I'd like: ${when(slot)}` : ""}`)} className="link">
                 Ask for a call by email instead
               </a>
             </div>

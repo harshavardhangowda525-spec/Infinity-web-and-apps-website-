@@ -37,7 +37,7 @@ test("no page breaks its own script policy, and every page has one", async ({ pa
   const broken: string[] = [];
   page.on("console", (message) => /Content.Security.Policy|Refused to/i.test(message.text()) && broken.push(message.text()));
   page.on("pageerror", (error) => broken.push(error.message));
-  for (const path of ["/", "/book", "/pricing", "/websites", "/admin/sign-in"]) {
+  for (const path of ["/", "/book", "/pricing", "/websites", "/apps", "/web-apps", "/contact", "/for/salons", "/nothing-here", "/admin/sign-in"]) {
     const response = (await page.goto(path, { waitUntil: "networkidle" }))!;
     const policy = response.headers()["content-security-policy"]!;
     expect(policy, path).toMatch(/script-src 'self' 'nonce-[\w+/=]{20,}' 'strict-dynamic';/);
@@ -77,6 +77,28 @@ test("with email down the visitor is still thanked, and nothing is lost", async 
   expect(await mailTo(ownerLogin.email)).toHaveLength(1);
   await fetch(`${post}/up`);
   // The owner sends it from the admin, below.
+});
+
+test("a sample from the demo arrives with the enquiry, and so does the page an email sent them to", async ({ browser }) => {
+  const page = await visitor(browser);
+  await page.goto("/for/dental-clinics?ref=dental-7");
+  await page.getByRole("link", { name: "Try a sample with your name on it" }).click();
+  await page.getByLabel("Your business name").fill("Farah Dental");
+  await page.getByRole("button", { name: "Send it to us" }).click();
+  await expect(page).toHaveURL(/\/contact$/);
+  await page.getByLabel("Name", { exact: true }).fill("Farah");
+  await page.getByLabel("Phone or WhatsApp").fill("98765 43215");
+  await page.getByRole("checkbox").check();
+  await page.waitForTimeout(3000);
+  await page.getByRole("button", { name: "Send enquiry" }).click();
+  await expect(page.getByRole("heading", { name: /^Thanks, Farah\. We have your message/ })).toBeVisible();
+  const about = async () => (await mailTo(ownerLogin.email)).filter(({ html }) => html.includes("Farah Dental"));
+  await expect.poll(async () => (await about()).length).toBe(1);
+  expect((await about())[0]!.text).toMatch(/Clinic homepage/);
+  expect((await about())[0]!.text).toMatch(/dental-7/);
+  // Sent once, it does not follow them into the next enquiry.
+  await page.goto("/contact");
+  await expect(page.getByText("your sample clinic homepage")).toHaveCount(0);
 });
 
 test("the server refuses what the page would never send", async ({ browser }) => {
@@ -199,7 +221,7 @@ test("a waiting message can be sent again, and an enquiry worked through on a ph
   expect(file).toContain("Rao Clinic");
   expect(file).not.toContain("Bala");
   await owner.goto("/admin/numbers");
-  await expect(owner.getByRole("row", { name: /^email 1 1 100%/ })).toBeVisible();
+  await expect(owner.getByRole("row", { name: /^email 2 1 50%/ })).toBeVisible();
 });
 
 test("an enquiry is added by hand and deleted for good", async () => {
@@ -237,6 +259,40 @@ test("what the owner saves is on the site for the next visitor, and permission c
   await owner.getByRole("button", { name: "Save testimonial" }).tap();
   await expect(owner.getByText("write down who gave permission")).toBeVisible();
   await expect(owner.getByLabel("Their words").last()).toHaveValue("It just works.");
+});
+
+test("Work appears with the first published project, and goes with the last", async ({ browser }) => {
+  const page = await visitor(browser);
+  const work = page.getByRole("banner").getByRole("link", { name: "Work", exact: true });
+  expect((await page.goto("/work"))!.status()).toBe(404);
+  await expect(work).toHaveCount(0);
+  await owner.goto("/admin/content");
+  await owner.getByText("Add a project").tap();
+  await owner.locator("#client-new-project").fill("Test project");
+  await owner.locator("#slug-new-project").fill("test-project");
+  await owner.locator("#summary-new-project").fill("A site made only for this test.");
+  await owner.locator("#url-new-project").fill("https://example.com");
+  const form = owner.locator("form", { has: owner.locator("#client-new-project") });
+  await form.getByLabel(/permission/i).fill("Given by the test");
+  await form.getByText("Show on the site").tap();
+  await form.getByRole("button", { name: "Save project" }).tap();
+  await expect(owner.getByText("Test project").first()).toBeVisible();
+
+  await page.goto("/");
+  await work.click();
+  await expect(page).toHaveURL(/\/work$/);
+  await page.getByRole("link", { name: /Test project/ }).click();
+  await expect(page).toHaveURL(/\/work\/test-project$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Test project" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Visit the site" })).toHaveAttribute("href", "https://example.com");
+  expect((await page.request.get("/work/another")).status()).toBe(404);
+
+  await owner.reload();
+  await owner.locator("summary", { hasText: "Test project" }).tap();
+  owner.once("dialog", (dialog) => dialog.accept());
+  await owner.locator("li", { has: owner.locator("summary", { hasText: "Test project" }) }).getByRole("button", { name: "Delete" }).tap();
+  await expect(owner.locator("summary", { hasText: "Test project" })).toHaveCount(0);
+  expect((await page.goto("/work"))!.status()).toBe(404);
 });
 
 test("a day off closes that day for visitors, and no hours at all closes the calendar", async ({ browser }) => {

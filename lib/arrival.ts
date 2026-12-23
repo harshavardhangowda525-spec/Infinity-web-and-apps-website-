@@ -4,37 +4,35 @@ const KEY = "arrival";
 
 /**
  * Notes how this visit began, in this tab only, until the tab is closed. It is
- * sent along with a form and nowhere else.
+ * sent along with a form and nowhere else. Runs before anything else on the
+ * page, so a visitor who clicks on at once is still counted. Of the site they
+ * came from only its name is kept; the rest of that address could be private.
  */
-export function rememberArrival() {
-  try {
-    const query = new URLSearchParams(location.search);
-    const labelled = query.has("ref") || query.has("utm_source") || query.has("utm_medium");
-    if (sessionStorage.getItem(KEY) && !labelled) return;
-    const utm: Utm = {};
-    for (const key of ["source", "medium", "campaign", "term", "content"] as const) {
-      const value = query.get(`utm_${key}`);
-      if (value) utm[key] = value.slice(0, 80);
-    }
-    const outside = document.referrer && new URL(document.referrer).host !== location.host ? document.referrer : "";
-    const arrival: Arrival = {
-      ref: query.get("ref")?.slice(0, 80) || undefined,
-      utm: Object.keys(utm).length ? utm : undefined,
-      landingPath: location.pathname.slice(0, 200),
-      // The site is enough; the rest of the address could be private.
-      referrer: outside ? new URL(outside).origin : undefined,
-    };
-    sessionStorage.setItem(KEY, JSON.stringify(arrival));
-  } catch {
-    // Storage can be switched off. The form works without it.
+export const arrivalScript = `(function(l){try{var s=sessionStorage;if(s.getItem("${KEY}")&&!/[?&](ref|utm_source|utm_medium)=/.test(l.search))return;
+var r=document.referrer&&new URL(document.referrer);
+s.setItem("${KEY}",JSON.stringify({path:l.pathname,query:l.search,from:r&&r.host!==l.host?r.origin:""}))}catch(e){}})(location)`;
+
+export function readArrival(saved: string | null): Arrival {
+  const { path, query, from } = JSON.parse(saved ?? "{}") as { path?: string; query?: string; from?: string };
+  const labels = new URLSearchParams(query);
+  const utm: Utm = {};
+  for (const key of ["source", "medium", "campaign", "term", "content"] as const) {
+    const value = labels.get(`utm_${key}`);
+    if (value) utm[key] = value.slice(0, 80);
   }
+  return {
+    ref: labels.get("ref")?.slice(0, 80) || undefined,
+    utm: Object.keys(utm).length ? utm : undefined,
+    landingPath: path?.slice(0, 200),
+    referrer: from || undefined,
+  };
 }
 
 export function arrivalNow(): Arrival {
-  rememberArrival();
   try {
-    return JSON.parse(sessionStorage.getItem(KEY) ?? "{}") as Arrival;
+    return readArrival(sessionStorage.getItem(KEY));
   } catch {
+    // Storage can be switched off. The form works without it.
     return {};
   }
 }
