@@ -751,6 +751,110 @@ html[data-tier="still"] .steps-light {
   font-size: 1rem;
   line-height: 1.4;
 }
+.field-hint {
+  margin-top: 0.35rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--color-mist);
+}
+.consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.8rem;
+  min-height: 2.75rem;
+  font-size: 1rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.consent input,
+.tick input {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  margin: 0;
+  appearance: none;
+  border: 1.5px solid #6b7088;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ground-ink .consent input {
+  border-color: var(--color-mist);
+}
+.ground-bone :is(.consent, .tick) input {
+  background-color: #fffdf8;
+}
+:is(.consent, .tick) input:checked {
+  border-color: var(--color-ink);
+  background: var(--color-marigold)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.5 10.5l3.8 3.8 7.2-8' fill='none' stroke='%2306070f' stroke-width='2.6'/%3E%3C/svg%3E");
+}
+.consent [aria-invalid="true"] {
+  outline: 2px solid var(--color-clay);
+  outline-offset: 2px;
+}
+.form-problem {
+  margin-top: 1.25rem;
+  padding: 0.9rem 1rem 0.4rem;
+  border-left: 3px solid var(--color-clay);
+  background: color-mix(in srgb, var(--color-clay) 12%, transparent);
+}
+.trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.ground-bone .field :is(input, select, textarea) {
+  background: #fffdf8;
+  color: var(--color-ink);
+}
+.ground-bone .field-hint {
+  color: var(--color-ink-soft);
+}
+
+/* Booking --------------------------------------------------------------- */
+
+.pick {
+  position: relative;
+  cursor: pointer;
+}
+.pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pick > span {
+  display: grid;
+  min-height: 3.1rem;
+  align-content: center;
+  padding: 0.5rem 0.35rem;
+  border-radius: var(--radius-ui);
+  text-align: center;
+  background: #fffdf8;
+  box-shadow: inset 0 0 0 1.5px #6b7088;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.pick:hover > span {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+.pick input:checked + span {
+  background: var(--color-marigold);
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+.pick input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 /* The rendered picture leaves this much room around the form, matching scripts/render-stills.ts. */
 .contact-picture {
   display: none;

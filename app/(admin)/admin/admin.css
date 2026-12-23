@@ -1,0 +1,153 @@
+/* The admin: the site's type and colours, nothing that moves. */
+.admin {
+  min-height: 100svh;
+  color-scheme: light;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.admin h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.admin h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.admin h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.admin .button {
+  min-height: 2.9rem;
+  padding: 0.6rem 1.15rem;
+}
+.admin-main {
+  width: 100%;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: 1.75rem 1.1rem 8rem;
+}
+.admin-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  background: var(--color-ink);
+  color: var(--color-bone);
+  --focus: var(--color-marigold);
+}
+.admin-nav ul {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.admin-nav a {
+  display: grid;
+  min-height: 3.6rem;
+  place-items: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-top: 3px solid transparent;
+}
+.admin-nav a[aria-current="page"] {
+  border-top-color: var(--color-marigold);
+  color: var(--color-marigold);
+}
+.admin-nav a:focus-visible {
+  outline-offset: -4px;
+}
+@media (min-width: 768px) {
+  .admin-nav {
+    position: sticky;
+    inset: 0 0 auto;
+  }
+  .admin-nav ul {
+    display: flex;
+    gap: 2rem;
+    padding-inline: 1.1rem;
+  }
+  .admin-nav a {
+    font-size: 1rem;
+  }
+  .admin-main {
+    padding-block: 3rem 5rem;
+  }
+}
+.admin-list > li {
+  border-top: 1.5px solid #06070f40;
+  padding-block: 1.1rem;
+}
+.admin-list > li:last-child {
+  border-bottom: 1.5px solid #06070f40;
+}
+.admin-section {
+  margin-top: 2.75rem;
+}
+.admin-section > h2 + * {
+  margin-top: 0.9rem;
+}
+.admin table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.admin th {
+  padding-block: 0.6rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+.admin td,
+.admin tbody th {
+  padding-block: 0.7rem;
+  border-top: 1.5px solid #06070f26;
+  color: var(--color-ink);
+}
+.admin :is(th, td):not(:first-child) {
+  padding-left: 0.75rem;
+  text-align: right;
+}
+.status {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: var(--radius-ui);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.status[data-status="new"] {
+  background: var(--color-marigold);
+  box-shadow: none;
+}
+.status[data-status="won"] {
+  background: var(--color-ink);
+  color: var(--color-bone);
+}
+.status[data-status="lost"] {
+  color: var(--color-ink-soft);
+}
+.tick {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 600;
+}
+.danger {
+  color: #a3341c;
+}
+.disclosure > summary {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}

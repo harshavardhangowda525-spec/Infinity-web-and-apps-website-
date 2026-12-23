@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InnerPage, Row } from "@/components/InnerPage";
-import { confirmed, facts } from "@/content/facts";
+import { publicContent } from "@/lib/server/content";
 
-export const metadata: Metadata = {
-  title: "Business websites for ₹10,000",
-  description: "A complete business website for ₹10,000, designed for phones first. One price, agreed before we start.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { websitePrice } = await publicContent();
+  return {
+    title: `Business websites for ${websitePrice}`,
+    description: `A complete business website for ${websitePrice}, designed for phones first. One price, agreed before we start.`,
+  };
+}
 
-export default function Websites() {
-  const includes = confirmed(facts.websiteIncludes);
+export default async function Websites() {
+  const { websitePrice, websiteIncludes: includes } = await publicContent();
   return (
     <InnerPage
-      title="A complete business website for ₹10,000"
+      title={`A complete business website for ${websitePrice}`}
       lead="A fast, good-looking site that shows up on Google, explains what you do and makes it easy to call you. One price, agreed before we start."
     >
       {includes && (

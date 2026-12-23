@@ -2,17 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
-import { ContactAction } from "./ContactAction";
+import { useEffect, useRef, type ReactNode } from "react";
 
 /** Two actions within reach of the thumb. Phones only, after the hero, never over a form being filled in. */
-export function ThumbBar() {
+export function ThumbBar({ children }: { children: ReactNode }) {
   const bar = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
   useEffect(() => {
     const el = bar.current;
     if (!el) return;
+    // The booking page is where this bar would lead.
+    if (pathname.startsWith("/book")) {
+      el.dataset.shown = "false";
+      return;
+    }
     // The hero runs on beneath the section that follows it, so watch that section instead.
     const reading = document.getElementById("hero")?.nextElementSibling;
     const footer = document.querySelector("footer");
@@ -49,7 +53,7 @@ export function ThumbBar() {
   return (
     <div ref={bar} data-shown="false" className="thumb-bar ground-ink md:hidden">
       <div className="grid grid-cols-2 gap-3 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
-        <ContactAction className="button button-quiet px-3" />
+        {children}
         <Link href="/book" className="button px-3">
           Book a call
         </Link>

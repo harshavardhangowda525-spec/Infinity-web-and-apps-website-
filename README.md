@@ -2,7 +2,7 @@
 
 The website of Infinity Web and Apps, Bengaluru. The full brief is in [PROMPT.md](PROMPT.md); choices made along the way are in [DECISIONS.md](DECISIONS.md).
 
-**Status:** Phases 1 and 2 of 5 are built: the foundation, and the full home page journey.
+**Status:** Phases 1 to 3 of 5 are built: the foundation, the full home page journey, and the backend (enquiries, call booking, emails, admin). Nothing is deployed yet.
 
 ## Run it
 
@@ -14,13 +14,46 @@ npm install
 npm run dev
 ```
 
-Copy `.env.example` to `.env.local` to set the site address and the client portal link. Neither is required.
+This runs without any settings. Forms then open the visitor's own email app, and booking and the admin are off.
+
+## Run it with the database
+
+Copy `.env.example` to `.env.local`. Fill in `NEXT_PUBLIC_SITE_URL` (`http://localhost:3000` here) and `DATABASE_URL`. This starts a local Postgres if Postgres is installed, and prints its address:
+
+```bash
+npm run db:local
+```
+
+This prints fresh secrets to paste in as `BETTER_AUTH_SECRET` and `CRON_SECRET`:
+
+```bash
+npm run secrets
+```
+
+```bash
+npm run db:migrate
+```
+
+This makes the one admin account. Run it again to change the password; that signs every device out and sets two-factor up anew:
+
+```bash
+npm run owner:create
+```
+
+Then sign in at `/admin`. Once a database address is set, the server answers every page with an error while anything it needs is missing, and its log names what (never the values).
+
+- **Email** goes through Resend: `RESEND_API_KEY` and `EMAIL_FROM`, on a domain verified there. Until then messages wait, and the admin says so.
+- **Booking** opens when weekly hours are saved under Calendar in the admin.
+- **The timer** `/api/cron` retries messages and sends reminders every five minutes. `vercel.json` sets it up; Vercel only runs it that often on a paid plan.
+- **The CRM** (optional) receives each new enquiry, signed. `lib/server/crm.ts` says how to check the signature.
 
 | Command | What it does |
 |---|---|
 | `npm run facts` | Lists every business fact still waiting for confirmation |
-| `npm run check` | Type-check, lint, unit tests and production build |
-| `npm run test:e2e` | Browser tests against the production build (run `npm run build` first) |
+| `npm run check` | Type-check, lint, all tests and production build (needs `npm run db:local`) |
+| `npm run test:unit`, `npm run test:db` | Only the tests without, or with, a database |
+| `npm run test:e2e` | Browser tests against the production build (run `npm run build` and `npm run db:local` first) |
+| `npm run db:generate` | Writes a migration after `db/schema.ts` changes |
 | `npm run render:stills` | Re-renders the still pictures from the 3D scenes (needs `npm run dev` running) |
 | `npm run render:film` | Re-renders the scroll film of Scene 2, about 3 minutes (needs `npm run dev` running) |
 | `npm run render:screens` | Re-photographs the sample screens inside the ribbon (needs `npm run dev` running) |
@@ -28,7 +61,7 @@ Copy `.env.example` to `.env.local` to set the site address and the client porta
 
 ## Change a fact
 
-Open `content/facts.ts`, fill in `value` and set `confirmed: true`. For example, confirming `whatsapp` turns every "Email us" button into "Message on WhatsApp". Unconfirmed facts never reach visitors; in development their place is outlined in red.
+With the database on, contact details, prices, questions, projects and testimonials are edited under Content in the admin, and what is saved there wins. Otherwise open `content/facts.ts`, fill in `value` and set `confirmed: true`. For example, confirming `whatsapp` turns every "Email us" button into "Message on WhatsApp". Unconfirmed facts never reach visitors; in development their place is outlined in red.
 
 ## Review the quality tiers
 
@@ -43,6 +76,17 @@ The ribbon's other shapes are in `lib/ribbon/shapes.ts`. The timing of Scene 2 i
 ## Use a real video in a film
 
 Run `npm run video:film -- clip.mp4 my-film`, then point the `src` of a `<ScrollFilm>` at `/films/my-film/`. Films are played frame by frame on a canvas, never by seeking a video, and each must stay under 5 MB on desktop and 1.8 MB on phones. `tests/film.test.ts` checks the Scene 2 film.
+
+## Measured, Phase 3
+
+Production build with a local database, on the same machine. Every page is now rendered per request, which the strict script policy needs.
+
+| | Target | Result |
+|---|---|---|
+| Lighthouse mobile, home and /book | 85 performance, 95 the rest | 96 and 99, and 100 for the rest |
+| Largest Contentful Paint, home / booking | 2.5 s | 0.9 s / 1.4 s |
+| JavaScript in the first load, home | 180 KB | 158 KB |
+| Time until the server answers | | 6 to 26 ms, with the database next door |
 
 ## Measured, Phase 2
 

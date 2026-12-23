@@ -1,7 +1,10 @@
+import { publicContent } from "@/lib/server/content";
+import { backendOn } from "@/lib/server/env";
 import { EnquiryForm } from "./EnquiryForm";
 
 /** Scene 9. The ribbon opens around the form, and closes into the loop when the enquiry goes. */
-export function Contact() {
+export async function Contact() {
+  const { whatsapp } = await publicContent();
   return (
     <section id="contact" data-live data-ground-section="ink" className="contact ground-ink">
       <div className="shell relative z-10 flex justify-center">
@@ -17,7 +20,7 @@ export function Contact() {
             ))}
           </div>
           <div className="relative">
-            <EnquiryForm />
+            <EnquiryForm whatsapp={whatsapp} stored={backendOn()} />
           </div>
         </div>
       </div>

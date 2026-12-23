@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { publicContent } from "@/lib/server/content";
 import { ContactAction } from "./ContactAction";
 import { LoopPicture } from "./LoopPicture";
 
 /** Scene 1. The words are server-rendered HTML and never wait for the 3D. */
-export function Hero() {
+export async function Hero() {
+  const { websitePrice } = await publicContent();
   return (
     <section id="hero" data-live data-ground-section="ink" className="hero ground-ink">
       <div className="hero-stage" aria-hidden="true">
@@ -25,7 +27,7 @@ export function Hero() {
             </h1>
             <p className="mt-6 max-w-[34rem] md:mt-8 md:text-lg">
               We design and build websites, apps and dashboards for businesses in Bengaluru and beyond. Business websites
-              start at <span className="whitespace-nowrap">₹10,000.</span>
+              start at <span className="whitespace-nowrap">{websitePrice}.</span>
             </p>
             <div className="mt-6 flex flex-wrap gap-3 md:mt-8">
               <Link href="/book" className="button">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { confirmed, facts, pendingFacts } from "@/content/facts";
-import { whatsappLink } from "@/content/site";
+import { homeFaqs } from "@/content/faqs";
 
 describe("facts", () => {
   it("never hands out an unconfirmed value, even when one is proposed", () => {
@@ -13,7 +13,7 @@ describe("facts", () => {
     expect(pendingFacts().map(({ key }) => key)).toEqual(waiting);
   });
 
-  it("offers WhatsApp only with a confirmed number", () => {
-    expect(whatsappLink() === null).toBe(!facts.whatsapp.confirmed);
+  it("keeps the question about other cities back until the answer is confirmed", () => {
+    expect(homeFaqs.find(({ question }) => question.includes("outside"))!.published).toBe(confirmed(facts.outsideBengaluru) === true);
   });
 });

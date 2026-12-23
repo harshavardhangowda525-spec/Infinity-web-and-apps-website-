@@ -1,14 +1,16 @@
-import { mailto, whatsappLink } from "@/content/site";
+import { mailto } from "@/content/site";
+import { hello, waLink } from "@/lib/phone";
+import { publicContent } from "@/lib/server/content";
 
 /**
- * The second way to reach us. WhatsApp as soon as the number is confirmed in
- * content/facts.ts; email until then.
+ * The second way to reach us. WhatsApp as soon as the number is confirmed, in
+ * content/facts.ts or in the admin; email until then.
  */
-export function ContactAction({ className }: { className?: string }) {
-  const whatsapp = whatsappLink();
+export async function ContactAction({ className }: { className?: string }) {
+  const { whatsapp } = await publicContent();
   if (whatsapp) {
     return (
-      <a href={whatsapp} className={className}>
+      <a href={waLink(whatsapp, hello)} className={className}>
         Message on WhatsApp
       </a>
     );

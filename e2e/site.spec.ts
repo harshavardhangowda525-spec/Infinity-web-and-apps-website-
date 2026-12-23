@@ -40,6 +40,12 @@ test("every internal link leads somewhere, and nothing overflows sideways", asyn
   for (const href of seen) expect((await request.get(href)).status(), href).toBe(200);
 });
 
+test("without a database there is no admin, no calendar and no timer", async ({ request }) => {
+  for (const path of ["/admin", "/admin/sign-in", "/admin/enquiries", "/book/manage/anything"]) expect((await request.get(path)).status(), path).toBe(404);
+  for (const path of ["/api/cron", "/admin/enquiries/export"]) expect((await request.get(path)).ok(), path).toBe(false);
+  expect(await (await request.get("/book")).text()).toContain("Ask for a call by email");
+});
+
 test("the render route is not public", async ({ request }) => {
   for (const path of ["/render/hero", "/render/make", "/render/screen/phone"]) {
     expect((await request.get(path)).status(), path).toBe(404);
@@ -187,6 +193,7 @@ test("the enquiry form explains what is missing, keeps what was typed, and is ho
   await page.getByLabel("Phone or WhatsApp").fill("98765 43210");
   await page.getByLabel("Business name").fill("Test Clinic");
   await page.getByLabel("What you need").selectOption("Website");
+  await page.getByRole("checkbox").check();
   await send.click();
   const thanks = page.getByRole("heading", { name: "Thanks, Asha. One tap left." });
   await expect(thanks).toBeFocused();

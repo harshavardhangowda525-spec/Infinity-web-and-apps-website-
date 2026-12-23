@@ -5,13 +5,16 @@
  * component that needs it renders its fallback or nothing at all; in
  * development it is outlined in red. `npm run facts` lists what is waiting.
  *
- * To confirm one: fill in `value`, set `confirmed: true`.
+ * To confirm one: fill in `value`, set `confirmed: true`. The phone number,
+ * WhatsApp, prices, what is included, call hours, projects and testimonials
+ * can also be entered in the admin, under Content and Calendar; what is saved
+ * there counts as confirmed and wins over this file.
  */
 export type Fact<T> =
   | { label: string; confirmed: true; value: T }
   | { label: string; confirmed: false; value: T | null; note?: string };
 
-const yes = <T,>(label: string, value: T): Fact<T> => ({ label, confirmed: true, value });
+const yes = <T,>(label: string, value: T) => ({ label, confirmed: true, value }) as const satisfies Fact<T>;
 const waiting = <T,>(label: string, note?: string, value: T | null = null): Fact<T> => ({
   label,
   confirmed: false,

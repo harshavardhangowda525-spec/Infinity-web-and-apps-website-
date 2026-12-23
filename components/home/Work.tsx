@@ -1,17 +1,17 @@
-import { confirmed, facts } from "@/content/facts";
+import { publicContent } from "@/lib/server/content";
 
 /**
  * Scene 7. Nothing is shown until a real project is confirmed with the
  * client's permission; the page is complete without it.
  */
-export function Work() {
-  const projects = confirmed(facts.projects);
-  if (!projects?.length) return null;
+export async function Work() {
+  const { projects } = await publicContent();
+  if (!projects.length) return null;
   return (
     <section data-ground-section="ink" className="ground-ink">
       <div className="shell space-y-24 py-24 md:space-y-40 md:py-40">
-        {projects.map(({ client, built, url, film }) => (
-          <article key={client}>
+        {projects.map(({ slug, client, built, url, film }) => (
+          <article key={slug}>
             {film && (
               <div className="border-[6px] border-graphite outline outline-2 outline-marigold">
                 {/* eslint-disable-next-line @next/next/no-img-element -- supplied at its final size */}
@@ -20,9 +20,11 @@ export function Work() {
             )}
             <h2 className="display mt-10 text-[clamp(2rem,6vw,5rem)]">{client}</h2>
             <p className="mt-4 max-w-[36rem] text-xl leading-normal">{built}</p>
-            <a href={url} className="link mt-3">
-              Visit the site
-            </a>
+            {url && (
+              <a href={url} className="link mt-3">
+                Visit the site
+              </a>
+            )}
           </article>
         ))}
       </div>

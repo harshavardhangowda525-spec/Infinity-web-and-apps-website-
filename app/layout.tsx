@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
-import { SmoothScroll } from "@/components/SmoothScroll";
-import { ThumbBar } from "@/components/ThumbBar";
+import { headers } from "next/headers";
 import { siteUrl } from "@/content/site";
+import { publicContent } from "@/lib/server/content";
 import { bootScript } from "@/lib/tier";
 import "./globals.css";
 
@@ -32,36 +30,29 @@ const rupee = localFont({
   adjustFontFallback: "Arial",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Infinity Web and Apps: websites and apps for Bengaluru businesses",
-    template: "%s | Infinity Web and Apps",
-  },
-  description:
-    "We design and build websites, apps and dashboards for businesses in Bengaluru and beyond. Business websites start at ₹10,000.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { websitePrice } = await publicContent();
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: "Infinity Web and Apps: websites and apps for Bengaluru businesses",
+      template: "%s | Infinity Web and Apps",
+    },
+    description: `We design and build websites, apps and dashboards for businesses in Bengaluru and beyond. Business websites start at ${websitePrice}.`,
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#06070f", colorScheme: "dark" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Asking for the nonce also makes every page render per request, as the script policy needs.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="en-IN" className={`${unbounded.variable} ${hanken.variable} ${rupee.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
-      <body>
-        <a href="#main" className="button fixed left-4 top-4 z-50 -translate-y-24 focus:translate-y-0">
-          Skip to content
-        </a>
-        <Header />
-        <main id="main" tabIndex={-1} className="outline-none">
-          {children}
-        </main>
-        <Footer />
-        <ThumbBar />
-        <SmoothScroll />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

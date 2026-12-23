@@ -28,9 +28,4 @@ export function mailto(subject: string, body?: string) {
   return `mailto:${email}?${query.join("&")}`;
 }
 
-export function whatsappLink(message = "Hello, I'd like to talk about a website for my business.") {
-  const number = confirmed(facts.whatsapp);
-  return number ? `https://wa.me/${number}?text=${encodeURIComponent(message)}` : null;
-}
-
 export const instagramLink = `https://www.instagram.com/${instagram}/`;

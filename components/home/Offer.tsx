@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { confirmed, facts } from "@/content/facts";
+import { facts } from "@/content/facts";
+import { publicContent } from "@/lib/server/content";
 
 const extras = ["Online payments", "Large product catalogues", "Custom features"];
 
 /** Scene 4. The most important words on the page, so nothing moves. */
-export function Offer() {
+export async function Offer() {
+  const { websitePrice, websiteIncludes: includes } = await publicContent();
   const fact = facts.websiteIncludes;
-  const includes = confirmed(fact);
   const proposed = process.env.NODE_ENV === "development" && !includes ? fact.value : null;
   const listed = includes ?? proposed;
 
@@ -16,7 +17,7 @@ export function Offer() {
         <div className="shell py-20 md:py-36">
           <h2 className="display max-w-[18ch] text-[clamp(2.1rem,6.2vw,5.4rem)]">
             A complete business website for{" "}
-            <span className="whitespace-nowrap border-b-[0.09em] border-marigold tabular-nums">₹10,000</span>
+            <span className="whitespace-nowrap border-b-[0.09em] border-marigold tabular-nums">{websitePrice}</span>
           </h2>
 
           <div className="mt-12 grid gap-x-10 gap-y-12 md:mt-20 md:grid-cols-12">

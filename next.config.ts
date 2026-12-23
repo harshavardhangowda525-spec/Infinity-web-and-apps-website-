@@ -5,16 +5,18 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), gyroscope=(), accelerometer=()" },
-  // The full script and style policy arrives with the forms in Phase 3 (see DECISIONS.md).
-  {
-    key: "Content-Security-Policy",
-    value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
-  },
 ];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  // The full Content Security Policy of pages is written per request in proxy.ts.
+  headers: async () => [
+    { source: "/:path*", headers: securityHeaders },
+    { source: "/api/:path*", headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'" }, { key: "Cache-Control", value: "no-store" }] },
+    { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+    // The address itself is the key to the booking, so it is not passed on.
+    { source: "/book/manage/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }, { key: "Referrer-Policy", value: "no-referrer" }] },
+  ],
 };
 
 export default nextConfig;

@@ -1,136 +1,128 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { sendEnquiry } from "@/app/actions";
+import { Consent, EnquiryFields } from "@/components/form/Fields";
+import { useEnquiryForm } from "@/components/form/useEnquiryForm";
 import { confirmed, facts } from "@/content/facts";
-import { mailto, whatsappLink } from "@/content/site";
-import { checkEnquiry, enquiryText, needs, type Enquiry, type EnquiryErrors } from "@/lib/enquiry";
+import { mailto } from "@/content/site";
+import { enquiryText } from "@/lib/enquiry";
 import { journey } from "@/lib/journey";
+import { waLink } from "@/lib/phone";
 
-const empty: Enquiry = { name: "", phone: "", business: "", need: "", message: "" };
+const away = "We could not reach the server, so nothing was sent. Please check your connection, or use the button below.";
 
 /**
- * Until the enquiry system arrives in Phase 3, sending hands the finished
- * message to the visitor's own email app, and says so.
+ * `stored` is false only when no database is connected. Sending then hands the
+ * finished message to the visitor's own email app, and says so.
  */
-export function EnquiryForm() {
-  const [values, setValues] = useState(empty);
-  const [errors, setErrors] = useState<EnquiryErrors>({});
-  const [sent, setSent] = useState(false);
-  const form = useRef<HTMLFormElement>(null);
+export function EnquiryForm({ whatsapp, stored }: { whatsapp: string | null; stored: boolean }) {
+  const state = useEnquiryForm();
+  const { values } = state;
+  const [stage, setStage] = useState<"open" | "sending" | "sent" | "handed over">("open");
+  const [problem, setProblem] = useState("");
   const done = useRef<HTMLHeadingElement>(null);
   const [height, setHeight] = useState<number>();
+  const finished = stage === "sent" || stage === "handed over";
 
   useEffect(() => {
-    journey.sent = sent;
+    journey.sent = finished;
     const section = document.getElementById("contact");
-    if (section) section.dataset.sent = String(sent);
+    if (section) section.dataset.sent = String(finished);
     journey.wake();
-    if (sent) done.current?.focus({ preventScroll: true });
+    if (finished) done.current?.focus({ preventScroll: true });
     return () => {
       journey.sent = false;
     };
-  }, [sent]);
+  }, [finished]);
 
-  const set = (key: keyof Enquiry) => (event: { target: { value: string } }) => {
-    setValues((old) => ({ ...old, [key]: event.target.value }));
-    if (errors[key]) setErrors((old) => ({ ...old, [key]: undefined }));
+  const byEmail = mailto(`Enquiry from ${values.business.trim() || values.name.trim() || "the website"}`, enquiryText(values));
+  const byWhatsapp = whatsapp && waLink(whatsapp, enquiryText(values));
+
+  const finish = (as: "sent" | "handed over") => {
+    setHeight(document.getElementById("contact-card")?.offsetHeight);
+    setStage(as);
   };
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const found = checkEnquiry(values);
-    setErrors(found);
-    const first = Object.keys(found)[0];
-    if (first) {
-      form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    const form = event.currentTarget;
+    if (stage === "sending" || !state.show(form, state.problems())) return;
+    setProblem("");
+    if (!stored) {
+      finish("handed over");
+      window.location.href = byEmail;
       return;
     }
-    setHeight(document.getElementById("contact-card")?.offsetHeight);
-    setSent(true);
-    window.location.href = mailto(`Enquiry from ${values.business.trim()}`, enquiryText(values));
+    setStage("sending");
+    const answer = await sendEnquiry(state.payload(form)).catch(() => ({ ok: false, problem: away }) as const);
+    if (answer.ok) return finish("sent");
+    setStage("open");
+    setProblem(answer.problem ?? "");
+    if ("errors" in answer && answer.errors) state.show(form, answer.errors);
   };
 
-  if (sent) {
-    const whatsapp = whatsappLink(enquiryText(values));
+  if (finished) {
+    const name = values.name.trim().split(/\s+/)[0];
     return (
       <div style={{ minHeight: height }} className="flex flex-col items-center justify-end pb-[12%] text-center md:pb-0">
-        <h2 ref={done} tabIndex={-1} className="text-balance text-2xl font-bold leading-tight outline-none">
-          Thanks, {values.name.trim().split(/\s+/)[0]}. One tap left.
+        <h2 ref={done} tabIndex={-1} className="max-w-[30rem] text-balance text-2xl font-bold leading-tight outline-none">
+          {stage === "sent"
+            ? `Thanks, ${name}. We have your message and will reply within one working day.`
+            : `Thanks, ${name}. One tap left.`}
         </h2>
-        <p className="mt-4 max-w-[26rem]">
-          Your email app should now be open with your message ready. Press send there, and we will reply within one working day.
-        </p>
+        {stage === "handed over" && (
+          <p className="mt-4 max-w-[26rem]">
+            Your email app should now be open with your message ready. Press send there, and we will reply within one working day.
+          </p>
+        )}
         <div className="mt-7 flex flex-wrap justify-center gap-3">
-          {whatsapp && (
-            <a href={whatsapp} className="button">
-              Send on WhatsApp instead
+          {byWhatsapp && (
+            <a href={byWhatsapp} className="button">
+              {stage === "sent" ? "In a hurry? WhatsApp us" : "Send on WhatsApp instead"}
             </a>
           )}
-          <button type="button" className="button button-quiet" onClick={() => setSent(false)}>
-            Back to the form
-          </button>
+          {stage === "handed over" && (
+            <button type="button" className="button button-quiet" onClick={() => setStage("open")}>
+              Back to the form
+            </button>
+          )}
         </div>
-        <p className="mt-6 text-base text-mist">
-          Nothing opened? Write to <span className="text-bone">{confirmed(facts.email)}</span>
-        </p>
+        {stage === "handed over" && (
+          <p className="mt-6 text-base text-mist">
+            Nothing opened? Write to <span className="text-bone">{confirmed(facts.email)}</span>
+          </p>
+        )}
       </div>
     );
   }
 
-  const field = (key: keyof Enquiry) => ({
-    id: `enquiry-${key}`,
-    name: key,
-    value: values[key],
-    onChange: set(key),
-    "aria-invalid": errors[key] ? true : undefined,
-    "aria-describedby": errors[key] ? `enquiry-${key}-error` : undefined,
-  });
-
   return (
-    <form ref={form} noValidate onSubmit={submit}>
+    <form method="post" noValidate onSubmit={submit}>
       <h2 className="display text-[clamp(1.875rem,4.2vw,2.75rem)]">Tell us about your business</h2>
-      <p className="mt-3 text-mist">We reply within one working day.</p>
-      <div className="mt-7 grid gap-x-4 gap-y-5 sm:grid-cols-2">
-        <Field name="name" label="Name" error={errors.name}>
-          <input {...field("name")} autoComplete="name" />
-        </Field>
-        <Field name="phone" label="Phone or WhatsApp" error={errors.phone}>
-          <input {...field("phone")} type="tel" inputMode="tel" autoComplete="tel" />
-        </Field>
-        <Field name="business" label="Business name" error={errors.business}>
-          <input {...field("business")} autoComplete="organization" />
-        </Field>
-        <Field name="need" label="What you need" error={errors.need}>
-          <select {...field("need")}>
-            <option value="">Choose one</option>
-            {needs.map((need) => (
-              <option key={need}>{need}</option>
-            ))}
-          </select>
-        </Field>
-        <div className="sm:col-span-2">
-          <Field name="message" label="Anything else (optional)">
-            <textarea {...field("message")} rows={3} />
-          </Field>
-        </div>
+      <p className="mb-7 mt-3 text-mist">We reply within one working day.</p>
+      <EnquiryFields state={state} />
+      <Consent state={state} />
+      <div role="alert">
+        {problem && (
+          <div className="form-problem">
+            <p>{problem}</p>
+            <a href={byEmail} className="link">
+              Send it by email instead
+            </a>
+          </div>
+        )}
       </div>
-      <button type="submit" className="button mt-6 w-full">
-        Send enquiry
+      <button type="submit" className="button mt-6 w-full" aria-disabled={stage === "sending"}>
+        {stage === "sending" ? "Sending…" : "Send enquiry"}
       </button>
-    </form>
-  );
-}
-
-function Field({ name, label, error, children }: { name: string; label: string; error?: string; children: React.ReactNode }) {
-  return (
-    <div className="field">
-      <label htmlFor={`enquiry-${name}`}>{label}</label>
-      {children}
-      {error && (
-        <p id={`enquiry-${name}-error`} className="field-error">
-          {error}
+      {byWhatsapp && (
+        <p className="mt-3 text-center">
+          <a href={byWhatsapp} className="link">
+            Send on WhatsApp instead
+          </a>
         </p>
       )}
-    </div>
+    </form>
   );
 }

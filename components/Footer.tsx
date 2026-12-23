@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { confirmed, facts } from "@/content/facts";
-import { clientPortalUrl, footerPages, instagramLink, mailto, whatsappLink } from "@/content/site";
+import { clientPortalUrl, footerPages, instagramLink, mailto } from "@/content/site";
+import { hello, telLink, waLink } from "@/lib/phone";
+import { publicContent } from "@/lib/server/content";
 import { BigLogo } from "./BigLogo";
 import { MotionSwitch } from "./MotionSwitch";
 
 const item = "inline-flex min-h-11 items-center decoration-1 underline-offset-4 hover:underline";
 
-export function Footer() {
-  const whatsapp = whatsappLink();
+export async function Footer() {
+  const { phone, whatsapp } = await publicContent();
   const orbit = confirmed(facts.orbitUrl);
   const email = confirmed(facts.email);
 
@@ -37,9 +39,16 @@ export function Footer() {
         </nav>
 
         <ul className="grid grid-cols-2 content-start gap-x-6 md:col-span-2 md:grid-cols-1">
+          {phone && (
+            <li>
+              <a href={telLink(phone)} className={item}>
+                Call {phone}
+              </a>
+            </li>
+          )}
           {whatsapp && (
             <li>
-              <a href={whatsapp} className={item}>
+              <a href={waLink(whatsapp, hello)} className={item}>
                 WhatsApp
               </a>
             </li>

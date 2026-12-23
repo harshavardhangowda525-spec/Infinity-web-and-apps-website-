@@ -2,7 +2,7 @@
 
 ## Phase 1
 
-**Links to pages from later phases.** The navigation needs Websites, Apps, Pricing, About and Book a call, but those pages belong to Phases 3 and 4, and dead links are not allowed. Each has a short, true page made from the brief's own copy. "Book a call" opens a ready-written email until the calendar exists.
+**Links to pages from later phases.** The navigation needs Websites, Apps, Pricing, About and Book a call, but those pages belong to Phases 3 and 4, and dead links are not allowed. Each has a short, true page made from the brief's own copy.
 
 **WhatsApp shows as "Email us"** until the number is confirmed.
 
@@ -22,7 +22,7 @@
 
 **TypeScript 6.0 and ESLint 9,** not the newest majors, because Next.js's lint rules do not support TypeScript 7 yet.
 
-**Content Security Policy.** Framing, base address, plugins and form targets are locked down now. The strict script policy arrives in Phase 3 with the forms and admin, where it matters and can be tested together.
+**Content Security Policy.** Framing, base address, plugins and form targets are locked down now. The strict script policy came in Phase 3.
 
 **Known warning.** React Three Fiber 9.8 logs that `THREE.Clock` is deprecated. It comes from the library, is harmless, and will go with its next update.
 
@@ -40,10 +40,36 @@
 
 **Low and Still tiers draw the path as a flat ribbon** from the same points as the 3D one.
 
-**The enquiry form opens a ready-written email** until the enquiry system arrives in Phase 3. The thank-you says so ("One tap left") rather than claiming the message has arrived; the brief's own wording replaces it when that becomes true.
-
 **Left out until confirmed:** what the ₹10,000 includes, the question about working outside Bengaluru, and the Work section. The founder section is type only until there is a photo.
 
 **The thumb bar hides on a phone held sideways,** where it would take a quarter of the screen.
 
 **Sample businesses** are Little Fern Dental and Ironleaf Gym. Both are invented and labelled "Sample design"; the chart says "Sample data".
+
+## Phase 3
+
+**The site still runs without a database.** Forms then open a ready-written email and say so ("One tap left"); booking and the admin are off. With a database address set, every other required setting is checked at start.
+
+**The database decides who gets a time.** Two rules in Postgres (one start time once, no overlap) make a double booking impossible, however many people press at the same moment. The page's own list of free times is only a convenience.
+
+**Messages are written down with the enquiry, in one step, and sent afterwards.** The visitor never waits for the email service. A failed email is tried nine times over about two days, the CRM four times; then it waits in the admin behind "Try again". Resend gets the same key for every attempt, so a repeat arrives once.
+
+**Moving or cancelling needs only the private link.** The database stores a fingerprint of the link, not the link. Opening it changes nothing: a button does, because email scanners open links.
+
+**The calendar stays closed until hours are saved in the admin.** The brief's hours were never confirmed, and offering invented ones would be worse than asking by email.
+
+**What is saved in the admin counts as confirmed** and wins over `content/facts.ts`. Projects and testimonials cannot be published without a note of who gave permission; the database refuses it as well.
+
+**The home form asks for no email address,** as the brief lists its fields. Someone who writes there gets no email confirmation. The booking form asks for one, optionally.
+
+**Consent is one un-ticked box** about storing and replying. Nothing asks to send marketing, because none is sent. Deleting an enquiry in the admin deletes everything about that person's enquiry, calls and messages included.
+
+**Robots get an honest refusal.** A hidden field, a minimum time of a few seconds, and five sends an hour for each address and number. A person caught by mistake is offered email rather than a false thank-you. Addresses and numbers are kept for this only as keyed fingerprints.
+
+**One admin account, made from the command line.** No sign-up, no password reset by email, two-factor always. Every admin function checks for the owner itself; the tests call each one signed out, with only a password, and as someone else.
+
+**Every page is rendered per request** so that each script carries a one-time key and nothing else can run. The cost is measured in the README. The content itself is remembered until something is saved in the admin.
+
+**Pictures of projects are files in `public/`,** not uploads. An upload service is one more account and cost, for a handful of pictures.
+
+**Known: four moderate `npm audit` notes** come from the build tool of drizzle-kit. It runs only on a developer's machine, never on the server.

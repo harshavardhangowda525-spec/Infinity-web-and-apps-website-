@@ -6,6 +6,7 @@ import { Make } from "@/components/home/Make";
 import { Offer } from "@/components/home/Offer";
 import { Questions } from "@/components/home/Questions";
 import { Steps } from "@/components/home/Steps";
+import { Voices } from "@/components/home/Voices";
 import { Work } from "@/components/home/Work";
 import { PageScene } from "@/components/PageScene";
 
@@ -20,6 +21,7 @@ export default function Home() {
       <Steps />
       <Founder />
       <Work />
+      <Voices />
       <Questions />
       <Contact />
     </div>
