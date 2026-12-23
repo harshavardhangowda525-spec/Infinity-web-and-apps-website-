@@ -14,7 +14,6 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  agentRules: false,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
 };
 
