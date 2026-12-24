@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { confirmed, facts } from "@/content/facts";
 import { industries } from "@/content/industries";
-import { clientPortalUrl, footerPages, instagramLink, mailto } from "@/content/site";
+import { clientPortalUrl, footerPages, instagramLink, legalPages, mailto } from "@/content/site";
 import { hello, telLink, waLink } from "@/lib/phone";
 import { publicContent } from "@/lib/server/content";
 import { BigLogo } from "./BigLogo";
@@ -92,6 +92,15 @@ export async function Footer() {
 
       <div className="shell relative z-10 flex flex-wrap items-center justify-between gap-x-10 gap-y-2 pb-8 text-base text-mist">
         <p>© {new Date().getFullYear()} Infinity Web and Apps, Bengaluru</p>
+        <ul className="flex gap-x-6">
+          {legalPages.map(({ href, label }) => (
+            <li key={href}>
+              <Link href={href} className={`${item} text-bone`}>
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
         <MotionSwitch />
       </div>
     </footer>

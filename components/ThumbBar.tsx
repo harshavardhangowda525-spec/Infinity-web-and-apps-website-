@@ -6,7 +6,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 /** Two actions within reach of the thumb. Phones only, after the hero, never over a form being filled in. */
 export function ThumbBar({ children }: { children: ReactNode }) {
-  const bar = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLElement>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -55,13 +55,13 @@ export function ThumbBar({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   return (
-    <div ref={bar} data-shown="false" className="thumb-bar ground-ink md:hidden">
+    <nav ref={bar} aria-label="Get in touch" data-shown="false" className="thumb-bar ground-ink md:hidden">
       <div className="grid grid-cols-2 gap-3 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         {children}
         <Link href="/book" className="button px-3">
           Book a call
         </Link>
       </div>
-    </div>
+    </nav>
   );
 }

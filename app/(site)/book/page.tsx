@@ -8,11 +8,14 @@ import { freeSlots, weeklyHours } from "@/lib/server/bookings";
 import { publicContent } from "@/lib/server/content";
 import { backendOn } from "@/lib/server/env";
 import { describeHours } from "@/lib/slots";
+import { pageMetadata } from "@/lib/seo";
+import { Trail } from "@/components/StructuredData";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/book",
   title: "Book a call",
   description: "Pick a day and time that suits you, and we will call you. It takes about 20 minutes.",
-};
+});
 
 const request = mailto("Please call me", "Name:\nPhone or WhatsApp number:\nBusiness:\nGood days and times to call:\n");
 
@@ -33,6 +36,7 @@ export default async function Book() {
   const open = await calendar();
   const talk = (
     <Row title="What we'll talk about">
+      <Trail to={[["Book a call", "/book"]]} />
       <p>Your business, who your customers are and what you want the site to do. You don&apos;t need to prepare anything.</p>
     </Row>
   );

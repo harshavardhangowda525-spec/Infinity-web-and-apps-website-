@@ -82,6 +82,10 @@ export function Consent({ state }: { state: EnquiryFormState }) {
         />
         <span>{consent.text}</span>
       </label>
+      {/* A new tab, so that what was typed is not lost. */}
+      <a href="/privacy" target="_blank" className="link ml-[2.3rem] text-base">
+        How we handle your details<span className="sr-only"> (opens in a new tab)</span>
+      </a>
       {errors.consent && (
         <p id="enquiry-consent-error" className="field-error">
           {errors.consent}

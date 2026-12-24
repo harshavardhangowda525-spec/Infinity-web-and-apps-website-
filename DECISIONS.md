@@ -95,3 +95,23 @@
 **New invented businesses,** always labelled as samples: Copper Comb Salon, Banyan Street Store, Stillwater Physiotherapy, Little Fern Clinic. The handwriting font Caveat only appears in the photographed register and is never sent to visitors.
 
 **The five-minute timer is out of `vercel.json` until launch.** Vercel's free plan refuses to deploy with it, and it has nothing to do before a database is connected. The README has the line to put back.
+
+## Phase 5
+
+**Nobody sees an unconfirmed fact, on the legal pages either.** They name the business, the founder, the city and the email address. The registered name, the address and GST appear once confirmed in `content/facts.ts`. The wording is plain and matches what the code does; it has not been read by a lawyer.
+
+**The privacy page follows the settings.** With a database it lists what is stored and who holds it. Without one it says that the form only writes an email. Whoever changes what is stored, or uses another provider than Vercel, Neon and Resend, changes that page and its date.
+
+**No time limit on enquiries is promised,** because deleting is done by hand in the admin. How long to keep an enquiry that led to nothing is the owner's decision.
+
+**Terms cover the website, not the projects.** Who owns the code, how many rounds of changes are included and when payment is due belong in the quote, and none of it has been confirmed.
+
+**Search engines are kept out until `NEXT_PUBLIC_SITE_URL` is set.** A preview or a half-finished copy must not compete with the real site. Setting the address is the launch switch.
+
+**Each page has its own share picture,** drawn on request with the current price and sent as a JPEG of under 60 KB, because WhatsApp drops heavy pictures. Invented businesses are labelled there too.
+
+**Structured data repeats only what the page shows.** No ratings, no reviews, no address beyond the city. The price has no word about GST, since that is not confirmed.
+
+**Counting visits is off until launch.** `NEXT_PUBLIC_ANALYTICS=vercel` turns on Vercel Web Analytics, which sets no cookies. Private booking addresses are never sent, and everything after the “?” is cut off.
+
+**The home page got one more title.** On a phone, the light at the end of the loop opened onto almost a full screen of nothing. “What we make” now arrives there.

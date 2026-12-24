@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { navigation } from "@/content/site";
 import { publicContent } from "@/lib/server/content";
 import { ContactAction } from "./ContactAction";
+import { Counting } from "./Counting";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { SmoothScroll } from "./SmoothScroll";
@@ -26,6 +27,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
         <ContactAction className="button button-quiet px-3" />
       </ThumbBar>
       <SmoothScroll />
+      {process.env.NEXT_PUBLIC_ANALYTICS === "vercel" && <Counting />}
     </>
   );
 }

@@ -8,11 +8,14 @@ import { weeklyHours } from "@/lib/server/bookings";
 import { publicContent } from "@/lib/server/content";
 import { backendOn } from "@/lib/server/env";
 import { describeHours } from "@/lib/slots";
+import { pageMetadata } from "@/lib/seo";
+import { Trail } from "@/components/StructuredData";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/contact",
   title: "Contact",
   description: "Tell us about your business by form, WhatsApp or email. We reply within one working day.",
-};
+});
 
 /** The hours saved in the admin. None are shown before that. */
 async function hours(): Promise<string[]> {
@@ -35,6 +38,7 @@ export default async function Contact() {
   ].filter((way) => way !== null && way !== "");
   return (
     <section data-ground-section="ink" className="ground-ink grain relative">
+      <Trail to={[["Contact", "/contact"]]} />
       <div className="shell relative z-10 grid gap-x-10 gap-y-14 pb-20 pt-32 md:pb-32 md:pt-40 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <h1 className="display max-w-[12ch] text-[clamp(2.25rem,6vw,4.25rem)]">Tell us about your business</h1>

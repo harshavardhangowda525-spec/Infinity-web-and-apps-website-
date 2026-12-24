@@ -2,15 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Closing, Daylight, Lines, Row } from "@/components/InnerPage";
 import { AppsFilm } from "@/components/inner/AppsFilm";
+import { pageMetadata } from "@/lib/seo";
+import { Trail } from "@/components/StructuredData";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/apps",
   title: "Mobile apps for iPhone and Android",
   description: "One app for iPhone and Android: bookings, orders and memberships. What the app stores ask for, what changes the cost, and when a website is the better choice.",
-};
+});
 
 export default function Apps() {
   return (
     <>
+      <Trail to={[["Mobile apps", "/apps"]]} />
       <AppsFilm />
       <Daylight>
         <h2 className="display max-w-[14ch] text-[clamp(2.1rem,6.2vw,5.4rem)]">You may not need an app</h2>

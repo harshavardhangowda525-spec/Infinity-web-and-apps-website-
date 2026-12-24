@@ -2,7 +2,7 @@
 
 The website of Infinity Web and Apps, Bengaluru. The full brief is in [PROMPT.md](PROMPT.md); choices made along the way are in [DECISIONS.md](DECISIONS.md).
 
-**Status:** Phases 1 to 4 of 5 are built: the foundation, the full home page journey, the backend (enquiries, call booking, emails, admin) and all inner pages. Still to come: the legal pages, search-engine files and launch. Nothing is deployed yet.
+**Status:** all five phases are built. What is missing is information and accounts that only the owner can supply: `npm run facts` lists the facts, and [Go live](#go-live) lists the accounts.
 
 ## Run it
 
@@ -57,11 +57,32 @@ Then sign in at `/admin`. Once a database address is set, the server answers eve
 | `npm run render:stills` | Re-renders the still pictures from the 3D scenes (needs `npm run dev` running) |
 | `npm run render:film` | Re-renders the three scroll films, about 20 minutes. Add a name to do one: `npm run render:film -- apps` (needs `npm run dev` running) |
 | `npm run render:screens` | Re-photographs the sample screens inside the ribbon (needs `npm run dev` running) |
+| `npm run render:share` | Cuts the pictures for the share images, and the icons, from the stills |
 | `npm run video:film -- clip.mp4 name` | Cuts a real video into the same frame folders (needs ffmpeg) |
 
 ## Change a fact
 
 With the database on, contact details, prices, questions, projects and testimonials are edited under Content in the admin, and what is saved there wins. Otherwise open `content/facts.ts`, fill in `value` and set `confirmed: true`. For example, confirming `whatsapp` turns every "Email us" button into "Message on WhatsApp". Unconfirmed facts never reach visitors; in development their place is outlined in red.
+
+## Go live
+
+1. **Facts.** Fill in what `npm run facts` lists. The legal pages need the registered name and address; have them read by someone who knows the law.
+2. **Database.** Create a Postgres database in Mumbai or the nearest region. Set `DATABASE_URL` in Vercel, with the two values from `npm run secrets`. Then, on your own computer with the same settings in `.env.local`, run `npm run db:migrate` and `npm run owner:create`.
+3. **Email.** Verify the domain at Resend. Set `RESEND_API_KEY` and `EMAIL_FROM`.
+4. **Address.** Connect the domain in Vercel and set `NEXT_PUBLIC_SITE_URL` to it. **This opens the site to search engines;** until then every page asks not to be listed.
+5. **Paid plan.** Vercel's free plan does not allow commercial use. After changing it, put the timer back (see above) and deploy.
+6. **Visits** (optional). Switch on Web Analytics in the Vercel project and set `NEXT_PUBLIC_ANALYTICS` to `vercel`. No cookies, so no banner.
+7. **Hours.** Save them in the admin under Calendar. Booking opens at that moment.
+8. **Try it.** Send an enquiry from a phone on mobile data. Book a call, move it, cancel it. Send the link to yourself on WhatsApp and look at the picture. Give `/sitemap.xml` to Google Search Console.
+
+Nothing breaks if these happen one at a time, except that a database needs its secrets and the address at the same moment.
+
+## Search and sharing
+
+- Title, description and address of a page: `pageMetadata` in that page's file. Two pages may not share a title; a test checks.
+- The picture shown when a link is sent: words in `content/share.ts`, drawing in `app/og/[page]/route.tsx`. See one at `/og/pricing`.
+- Data for search engines: `components/StructuredData.tsx`. Questions on a page are added to it by themselves.
+- `/sitemap.xml`, `/robots.txt` and `/llms.txt` are written from the same content as the pages.
 
 ## Review the quality tiers
 
@@ -83,6 +104,24 @@ The ribbon's other shapes are in `lib/ribbon/shapes.ts`. The timing of Scene 2 i
 ## Use a real video in a film
 
 Run `npm run video:film -- clip.mp4 my-film`, then point the `src` of a `<ScrollFilm>` at `/films/my-film/`. Films are played frame by frame on a canvas, never by seeking a video, and each must stay under 5 MB on desktop and 1.8 MB on phones. `tests/film.test.ts` checks all three films.
+
+## Measured, Phase 5
+
+Production build on a cloud machine without a graphics card. All 14 public pages, one run each.
+
+| | Target | Result |
+|---|---|---|
+| Lighthouse mobile performance | 85 home, 95 others | 98 on the home page, 99 or 100 on the others |
+| Accessibility, best practices, search | 95 | 100 on every page |
+| Largest Contentful Paint / layout shift | 2.5 s / 0.1 | 0.8 to 2.0 s / 0 |
+| Slowest answer to a tap or key, processor slowed 4× | 200 ms | 128 ms (home), 64 ms (`/websites`), 56 ms (`/web-apps`) |
+| Before scrolling | 1.2 MB | 0.2 to 0.4 MB |
+| JavaScript in the first load | 180 KB | 147 to 156 KB. The three pages with a film fetch 53 to 61 KB more, once readable |
+| Share pictures | small enough for WhatsApp | under 60 KB each |
+
+axe finds no accessibility fault on any page, on a phone or a desktop. It cannot judge everything: nobody has yet used the site with a screen reader.
+
+**Not measured yet:** the frame rate of the live 3D, which needs a real graphics card; a real phone on mobile data; and the link inside WhatsApp, which needs a public address.
 
 ## Measured, Phase 4
 

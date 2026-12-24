@@ -1,6 +1,12 @@
 import { confirmed, facts } from "./facts";
 
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://infinity-web-and-apps.vercel.app";
+/**
+ * The site is open to search engines once its own address is set. Until then
+ * every page asks not to be listed, so a preview never competes with the real site.
+ */
+export const launched = Boolean(process.env.NEXT_PUBLIC_SITE_URL?.trim());
+const vercelAddress = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || (vercelAddress ? `https://${vercelAddress}` : "http://localhost:3000")).replace(/\/$/, "");
 export const clientPortalUrl = process.env.NEXT_PUBLIC_CLIENT_PORTAL_URL || null;
 
 export const navigation = [
@@ -18,6 +24,11 @@ export const footerPages = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
   { href: "/book", label: "Book a call" },
+] as const;
+
+export const legalPages = [
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
 ] as const;
 
 const email = confirmed(facts.email);

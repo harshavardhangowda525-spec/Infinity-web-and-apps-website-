@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Hero } from "@/components/Hero";
 import { Compare } from "@/components/home/Compare";
 import { Contact } from "@/components/home/Contact";
@@ -9,10 +10,15 @@ import { Steps } from "@/components/home/Steps";
 import { Voices } from "@/components/home/Voices";
 import { Work } from "@/components/home/Work";
 import { PageScene } from "@/components/PageScene";
+import { BusinessData } from "@/components/StructuredData";
+
+/** The rest comes from the layout, which describes the site as a whole. */
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
     <div className="home">
+      <BusinessData />
       <PageScene />
       <Hero />
       <Make />

@@ -37,13 +37,23 @@ test("no page breaks its own script policy, and every page has one", async ({ pa
   const broken: string[] = [];
   page.on("console", (message) => /Content.Security.Policy|Refused to/i.test(message.text()) && broken.push(message.text()));
   page.on("pageerror", (error) => broken.push(error.message));
-  for (const path of ["/", "/book", "/pricing", "/websites", "/apps", "/web-apps", "/contact", "/for/salons", "/nothing-here", "/admin/sign-in"]) {
+  for (const path of ["/", "/book", "/pricing", "/websites", "/apps", "/web-apps", "/contact", "/for/salons", "/privacy", "/nothing-here", "/admin/sign-in"]) {
     const response = (await page.goto(path, { waitUntil: "networkidle" }))!;
     const policy = response.headers()["content-security-policy"]!;
     expect(policy, path).toMatch(/script-src 'self' 'nonce-[\w+/=]{20,}' 'strict-dynamic';/);
     expect(policy).not.toMatch(/unsafe-eval|script-src[^;]*unsafe-inline/);
   }
   expect(broken).toEqual([]);
+});
+
+test("with its own address the site may be listed, private pages may not, and the privacy page names who stores what", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  await page.goto("/admin/sign-in");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await page.goto("/privacy");
+  await expect(page.getByText("Neon holds the database", { exact: false })).toBeVisible();
+  await expect(page.getByText("This website keeps no copy.", { exact: false })).toHaveCount(0);
 });
 
 test("an enquiry needs consent, is stored, and reaches the owner with where it came from", async ({ browser }) => {
@@ -250,6 +260,9 @@ test("what the owner saves is on the site for the next visitor, and permission c
   await expect(page.locator("a[href*='wa.me/919876500000']").first()).toBeAttached();
   await expect(page.getByText("₹12,500").first()).toBeVisible();
   await expect(page.getByText("₹10,000")).toHaveCount(0);
+  const offer = await page.locator('script[type="application/ld+json"]').first().textContent();
+  expect(JSON.parse(offer!)).toMatchObject({ makesOffer: { price: "12500", priceCurrency: "INR" } });
+  expect(await (await page.request.get("/llms.txt")).text()).toContain("Standard business website: ₹12,500");
 
   await owner.getByText("Add a testimonial").tap();
   await owner.getByLabel("Their words").last().fill("It just works.");
@@ -278,6 +291,7 @@ test("Work appears with the first published project, and goes with the last", as
   await form.getByRole("button", { name: "Save project" }).tap();
   await expect(owner.getByText("Test project").first()).toBeVisible();
 
+  expect(await (await page.request.get("/sitemap.xml")).text()).toContain("/work/test-project</loc>");
   await page.goto("/");
   await work.click();
   await expect(page).toHaveURL(/\/work$/);

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ContactAction } from "./ContactAction";
+import { FaqData } from "./StructuredData";
 
 export const callOrWrite = (
   <>
@@ -96,6 +97,7 @@ export function QuestionList({ questions, title = "Questions" }: { questions: Qu
   if (questions.length === 0) return null;
   return (
     <section data-ground-section="ink" className="ground-ink grain relative">
+      <FaqData questions={questions.filter(({ waiting }) => !waiting)} />
       <div className="shell relative z-10 grid gap-x-10 gap-y-10 py-24 md:grid-cols-12 md:py-40">
         <h2 className="display text-[clamp(2.1rem,4.4vw,4.25rem)] md:col-span-5">{title}</h2>
         <div className="md:col-span-7">

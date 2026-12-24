@@ -1,6 +1,8 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 
-const pages = ["/", "/websites", "/apps", "/web-apps", "/pricing", "/about", "/contact", "/book", "/for/dental-clinics", "/for/physiotherapy", "/for/gyms", "/for/salons"];
+const pages = ["/", "/websites", "/apps", "/web-apps", "/pricing", "/about", "/contact", "/book", "/for/dental-clinics", "/for/physiotherapy", "/for/gyms", "/for/salons", "/privacy", "/terms"];
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 
 test("the words, the price and the links are in the HTML before any script runs", async ({ request }) => {
@@ -150,7 +152,7 @@ for (const [name, viewport, last] of [
       await expect.poll(async () => Number(await canvas.getAttribute("data-frame"))).toBeGreaterThanOrEqual(Math.floor(from * last));
       expect(Number(await canvas.getAttribute("data-frame"))).toBeLessThanOrEqual(Math.ceil(to * last));
       await expect
-        .poll(() => page.locator(".film-caption").evaluateAll((all) => all.filter((el) => Number(getComputedStyle(el).opacity) > 0.5).map((el) => el.querySelector("h2")!.textContent)))
+        .poll(() => page.locator(".film-caption").evaluateAll((all) => all.filter((el) => Number(getComputedStyle(el).opacity) > 0.5).map((el) => el.querySelector("h3")!.textContent)))
         .toEqual([title]);
     }
     expect(asked.every((url) => url.includes(`/films/make/${name}/`))).toBe(true);
@@ -321,3 +323,84 @@ test("no words lie on top of other words, at tablet and small laptop widths", as
     }
   }
 });
+
+type Told = { title: string; description: string; canonical: string; image: string; data: Record<string, unknown>[] };
+const told = (page: import("@playwright/test").Page): Promise<Told> =>
+  page.evaluate(() => ({
+    title: document.title,
+    description: document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content,
+    canonical: new URL(document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href).pathname,
+    image: new URL(document.querySelector<HTMLMetaElement>('meta[property="og:image"]')!.content).pathname,
+    data: [...document.querySelectorAll('script[type="application/ld+json"]')].map((script) => JSON.parse(script.textContent!)),
+  }));
+
+test("every page has its own title, description, address and structured data", async ({ page }) => {
+  const seen = new Set<string>();
+  for (const path of pages) {
+    await page.goto(`${path}?ref=someone&tier=still`);
+    const { title, description, canonical, image, data } = await told(page);
+    for (const text of [title, description]) {
+      expect(seen.has(text), `${path}: ${text}`).toBe(false);
+      seen.add(text);
+    }
+    expect(description.length, `${path}: ${description}`).toBeLessThanOrEqual(165);
+    expect(canonical).toBe(path);
+    expect(image).toBe(`/og/${path === "/" ? "home" : path.slice(1).replace("/", "-")}`);
+    const types = data.map((item) => item["@type"]);
+    expect(types).toContain(path === "/" ? "ProfessionalService" : "BreadcrumbList");
+    expect(types.includes("FAQPage"), path).toBe((await page.locator("details.question").count()) > 0);
+    expect(types.includes("Person")).toBe(path === "/about");
+    expect(JSON.stringify(data)).not.toMatch(/rating|review/i);
+    const faq = data.find((item) => item["@type"] === "FAQPage") as { mainEntity: { name: string }[] } | undefined;
+    if (faq) expect(faq.mainEntity.map(({ name }) => name)).toEqual(await page.locator("details.question h3").allTextContents());
+  }
+});
+
+test("each link has a picture that WhatsApp will take", async ({ request }) => {
+  for (const path of pages) {
+    const answer = await request.get(`/og/${path === "/" ? "home" : path.slice(1).replace("/", "-")}`);
+    expect(answer.headers()["content-type"], path).toBe("image/jpeg");
+    const picture = await answer.body();
+    expect(picture.length, path).toBeLessThan(150_000);
+    expect(await sharp(picture).metadata()).toMatchObject({ width: 1200, height: 630 });
+  }
+  for (const path of ["/og/nothing", "/og/constructor", "/og/..%2f..%2fpackage"]) expect((await request.get(path)).status(), path).toBe(404);
+});
+
+test("search engines get a map of every page, but no invitation before launch", async ({ request }) => {
+  const map = await (await request.get("/sitemap.xml")).text();
+  const listed = [...map.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => new URL(url!).pathname);
+  expect(listed.toSorted()).toEqual(pages.toSorted());
+  expect(await (await request.get("/robots.txt")).text()).toMatch(/Sitemap: http.*\/sitemap\.xml/);
+  const summary = await (await request.get("/llms.txt")).text();
+  expect(summary).toContain("Standard business website: ₹10,000");
+  expect(summary).not.toMatch(/undefined|null|\{price\}/);
+  expect(await (await request.get("/pricing")).text()).toContain('<meta name="robots" content="noindex, nofollow"/>');
+  for (const icon of ["/favicon.ico", "/apple-icon.png", "/icon.svg"]) expect((await request.get(icon)).status(), icon).toBe(200);
+});
+
+test("the legal pages say only what is true today", async ({ page }) => {
+  await page.goto("/privacy");
+  await expect(page.getByText("This website keeps no copy.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Neon", { exact: false })).toHaveCount(0);
+  for (const path of ["/privacy", "/terms"]) {
+    await page.goto(path);
+    await expect(page.getByText("run by Harshavardhan Gowda in Bengaluru, India.")).toBeVisible();
+    await expect(page.getByText("Waiting for you")).toHaveCount(0);
+  }
+  await page.goto("/contact");
+  await expect(page.getByRole("link", { name: /How we handle your details/ })).toHaveAttribute("href", "/privacy");
+});
+
+for (const [name, viewport] of [["phone", { width: 390, height: 844 }], ["desktop", { width: 1440, height: 900 }]] as const) {
+  test(`no page has an accessibility fault that a machine can find, ${name}`, async ({ browser }) => {
+    test.setTimeout(90_000);
+    // axe runs its own script, which the site's policy rightly refuses.
+    const page = await (await browser.newContext({ viewport, reducedMotion: "reduce", bypassCSP: true })).newPage();
+    for (const path of [...pages, "/nothing-here"]) {
+      await page.goto(path);
+      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
+      expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(" ")).join(", ")}`), path).toEqual([]);
+    }
+  });
+}

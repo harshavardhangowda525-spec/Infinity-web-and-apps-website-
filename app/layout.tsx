@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { headers } from "next/headers";
-import { siteUrl } from "@/content/site";
+import { launched, siteUrl } from "@/content/site";
 import { arrivalScript } from "@/lib/arrival";
 import { publicContent } from "@/lib/server/content";
+import { homeTitle, sharing } from "@/lib/seo";
 import { bootScript } from "@/lib/tier";
 import "./globals.css";
 
@@ -33,13 +34,13 @@ const rupee = localFont({
 
 export async function generateMetadata(): Promise<Metadata> {
   const { websitePrice } = await publicContent();
+  const description = `We design and build websites, apps and dashboards for businesses in Bengaluru and beyond. Business websites start at ${websitePrice}.`;
   return {
     metadataBase: new URL(siteUrl),
-    title: {
-      default: "Infinity Web and Apps: websites and apps for Bengaluru businesses",
-      template: "%s | Infinity Web and Apps",
-    },
-    description: `We design and build websites, apps and dashboards for businesses in Bengaluru and beyond. Business websites start at ${websitePrice}.`,
+    title: { default: homeTitle, template: "%s | Infinity Web and Apps" },
+    description,
+    ...sharing({ title: homeTitle, description, picture: "home" }),
+    ...(!launched && { robots: { index: false, follow: false } }),
   };
 }
 

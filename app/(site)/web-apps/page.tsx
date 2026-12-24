@@ -2,15 +2,19 @@ import type { Metadata } from "next";
 import { Closing, Daylight, Lines, Row } from "@/components/InnerPage";
 import { Dashboard } from "@/components/inner/Dashboard";
 import { DeskFilm } from "@/components/inner/DeskFilm";
+import { pageMetadata } from "@/lib/seo";
+import { Trail } from "@/components/StructuredData";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/web-apps",
   title: "Web apps and dashboards",
   description: "Replace the register, the spreadsheet and the WhatsApp groups with one screen that shows how the business is doing. Try a sample dashboard.",
-};
+});
 
 export default function WebApps() {
   return (
     <>
+      <Trail to={[["Web apps and dashboards", "/web-apps"]]} />
       <DeskFilm />
       <Daylight id="try">
         <Dashboard />

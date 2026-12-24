@@ -3,8 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Closing, Daylight, Opening } from "@/components/InnerPage";
 import { publicContent } from "@/lib/server/content";
+import { pageMetadata } from "@/lib/seo";
+import { Trail } from "@/components/StructuredData";
 
-export const metadata: Metadata = { title: "Work", description: "Real projects by Infinity Web and Apps, shown with each client's permission." };
+export const metadata: Metadata = pageMetadata({
+  path: "/work",
+  title: "Work",
+  description: "Real projects by Infinity Web and Apps, shown with each client's permission.",
+});
 
 /** Real projects only. There is no such page until one is published. */
 export default async function Work() {
@@ -12,6 +18,7 @@ export default async function Work() {
   if (projects.length === 0) notFound();
   return (
     <>
+      <Trail to={[["Work", "/work"]]} />
       <Opening title="Work" lead="Real projects, shown with each client's permission." />
       <Daylight>
         <ul className="space-y-20 md:space-y-32">

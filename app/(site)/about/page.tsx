@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { Closing, Daylight, Opening, Row } from "@/components/InnerPage";
 import { confirmed, facts } from "@/content/facts";
+import { pageMetadata } from "@/lib/seo";
+import { FounderData, Trail } from "@/components/StructuredData";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/about",
   title: "About",
   description: "Harshavardhan Gowda designs and builds every Infinity Web and Apps project himself, in Bengaluru.",
-};
+});
 
 const promises = [
   ["Vanish after payment.", "The number you call before the site goes live is the number you call after."],
@@ -17,6 +20,8 @@ export default function About() {
   const story = confirmed(facts.founderStory);
   return (
     <>
+      <Trail to={[["About", "/about"]]} />
+      <FounderData />
       <Opening
         title="You talk to the person who builds it"
         lead="I'm Harshavardhan Gowda, founder of Infinity Web and Apps. I design it, I write the code and I pick up the phone. No account managers, no message passed along three people."

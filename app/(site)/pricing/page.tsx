@@ -4,13 +4,16 @@ import { Closing, Daylight, Lines, Opening, QuestionList, Row } from "@/componen
 import { confirmed, facts, type Fact } from "@/content/facts";
 import { pricingFaqs } from "@/content/faqs";
 import { publicContent } from "@/lib/server/content";
+import { pageMetadata } from "@/lib/seo";
+import { Trail } from "@/components/StructuredData";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { websitePrice } = await publicContent();
-  return {
+  return pageMetadata({
+    path: "/pricing",
     title: "Pricing",
     description: `A standard business website is ${websitePrice}. Shops, apps and dashboards get a fixed quote after one call.`,
-  };
+  });
 }
 
 /** Shown once the fact is confirmed. Until then only a developer sees where it will go. */
@@ -40,6 +43,7 @@ export default async function Pricing() {
   ] as const;
   return (
     <>
+      <Trail to={[["Pricing", "/pricing"]]} />
       <Opening title="One price, agreed before we start" lead="You know the full amount before any work begins. If something would change it, we talk about it first." />
       <Daylight>
         <div className="grid gap-x-10 gap-y-8 pb-16 lg:grid-cols-12 md:pb-28">

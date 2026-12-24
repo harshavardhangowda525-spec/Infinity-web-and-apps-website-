@@ -5,12 +5,14 @@ import { Closing, Daylight, Opening, QuestionList } from "@/components/InnerPage
 import { Still } from "@/components/Still";
 import { industries, industryBySlug } from "@/content/industries";
 import { publicContent } from "@/lib/server/content";
+import { pageMetadata } from "@/lib/seo";
+import { Trail } from "@/components/StructuredData";
 
 type Props = { params: Promise<{ industry: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const industry = industryBySlug((await params).industry);
-  return industry ? { title: industry.title, description: industry.description } : {};
+  return industry ? pageMetadata({ path: `/for/${industry.slug}`, title: industry.title, description: industry.description }) : {};
 }
 
 /** One template. Everything it says comes from content/industries.ts. */
@@ -21,6 +23,7 @@ export default async function Industry({ params }: Props) {
   const { title, lead, picture, pictureAlt, problem, problemMore, features, questions, kind } = industry;
   return (
     <>
+      <Trail to={[["Business websites", "/websites"], [title, `/for/${industry.slug}`]]} />
       <Opening
         title={title}
         lead={lead}

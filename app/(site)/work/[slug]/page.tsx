@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Closing, Daylight, Opening } from "@/components/InnerPage";
 import { publicContent } from "@/lib/server/content";
+import { pageMetadata } from "@/lib/seo";
+import { Trail } from "@/components/StructuredData";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -13,7 +15,7 @@ const find = async ({ params }: Props) => {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const project = await find(props);
-  return project ? { title: project.client, description: project.built } : {};
+  return project ? pageMetadata({ path: `/work/${project.slug}`, title: project.client, description: project.built, picture: "work" }) : {};
 }
 
 export default async function Project(props: Props) {
@@ -27,6 +29,7 @@ export default async function Project(props: Props) {
   ].filter(([, value]) => value);
   return (
     <>
+      <Trail to={[["Work", "/work"], [client, `/work/${project.slug}`]]} />
       <Opening
         title={title || client}
         lead={built}

@@ -158,6 +158,15 @@
   text-underline-offset: 0.45em;
 }
 
+/* A link inside a sentence keeps the line height of the sentence. */
+.inline-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+  overflow-wrap: anywhere;
+}
+
 /* Facts still waiting for confirmation. Development only. */
 .pending {
   outline: 2px dashed #ff2d2d;
@@ -423,6 +432,21 @@ html[data-tier="low"][data-drawn="now"] .loop-picture path {
 }
 
 /* Scroll films ---------------------------------------------------------- */
+
+/* The first words in daylight. They rise as soon as the light has filled the window. */
+.make-title {
+  padding-top: 9svh;
+}
+.make-title h2 {
+  max-width: 6ch;
+  font-size: clamp(3.4rem, min(15.5vw, 24svh), 13rem);
+  line-height: 0.9;
+}
+@media (max-aspect-ratio: 1/1) {
+  .make-title {
+    padding-bottom: 6svh;
+  }
+}
 
 .film {
   height: calc((var(--film-length) + 1) * 100svh);

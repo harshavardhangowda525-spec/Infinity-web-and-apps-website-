@@ -37,8 +37,13 @@ const focal = { desktop: [0.7, 0.5], phone: [0.5, 0.3] } as { desktop: [number, 
 export function Make() {
   const tier = useTier();
   return (
-    <section data-live data-ground-section="bone" aria-label="What we make" className="after-hero ground-bone">
+    <section data-live data-ground-section="bone" aria-labelledby="make-title" className="after-hero ground-bone">
       <div className="paper">
+        <div className="make-title shell">
+          <h2 id="make-title" className="display">
+            What we make
+          </h2>
+        </div>
         <ScrollFilm
           id="make-stage"
           src={frame}
@@ -59,7 +64,7 @@ export function Make() {
                   <img src={`/stills/${shape}.webp`} alt="" width={1200} height={900} loading="lazy" decoding="async" />
                 </picture>
                 <div>
-                  <h2 className="display text-[clamp(1.875rem,3.8vw,4rem)]">{title}</h2>
+                  <h3 className="display text-[clamp(1.875rem,3.8vw,4rem)]">{title}</h3>
                   <p className="mt-4 max-w-[27rem] text-lg md:mt-6 md:text-xl md:leading-normal">{text}</p>
                   <Link href={href} className="link mt-2 md:mt-4">
                     {link}
