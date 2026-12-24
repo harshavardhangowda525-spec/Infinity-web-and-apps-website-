@@ -435,7 +435,7 @@ html[data-tier="low"][data-drawn="now"] .loop-picture path {
 
 /* The first words in daylight. They rise as soon as the light has filled the window. */
 .make-title {
-  padding-top: 9svh;
+  padding-top: max(9svh, 6.5rem); /* clear of the fade at the top of the paper */
 }
 .make-title h2 {
   max-width: 6ch;
