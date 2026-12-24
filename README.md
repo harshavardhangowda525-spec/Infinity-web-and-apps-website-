@@ -67,7 +67,7 @@ With the database on, contact details, prices, questions, projects and testimoni
 ## Go live
 
 1. **Facts.** Fill in what `npm run facts` lists. The legal pages need the registered name and address; have them read by someone who knows the law.
-2. **Database.** Create a Postgres database in Mumbai or the nearest region. Set `DATABASE_URL` in Vercel, with the two values from `npm run secrets`. Then, on your own computer with the same settings in `.env.local`, run `npm run db:migrate` and `npm run owner:create`.
+2. **Database.** It exists: the Neon project `infinity-web-and-apps-website` in Singapore, the nearest region Neon offers, with its tables in place. Still to do, together with step 4: set `DATABASE_URL` in Vercel to its pooled address, with the two values from `npm run secrets`. Then, on your own computer with the same settings in `.env.local`, run `npm run owner:create`. After later changes to the tables, run `npm run db:migrate` with the direct address.
 3. **Email.** Verify the domain at Resend. Set `RESEND_API_KEY` and `EMAIL_FROM`.
 4. **Address.** Connect the domain in Vercel and set `NEXT_PUBLIC_SITE_URL` to it. **This opens the site to search engines;** until then every page asks not to be listed.
 5. **Paid plan.** Vercel's free plan does not allow commercial use. After changing it, put the timer back (see above) and deploy.
