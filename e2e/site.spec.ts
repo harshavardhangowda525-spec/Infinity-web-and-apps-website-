@@ -383,7 +383,7 @@ test("every page has its own title, description, address and structured data", a
     }
     expect(description.length, `${path}: ${description}`).toBeLessThanOrEqual(165);
     expect(canonical).toBe(path);
-    expect(image).toBe(`/og/${card(path)}`);
+    expect(image).toBe(`/og/${card(path)}.jpg`);
     const types = data.map((item) => item["@type"]);
     expect(types).toContain(path === "/" ? "ProfessionalService" : "BreadcrumbList");
     expect(types.includes("FAQPage"), path).toBe((await page.locator("details.question").count()) > 0);
@@ -396,13 +396,13 @@ test("every page has its own title, description, address and structured data", a
 
 test("each link has a picture that WhatsApp will take", async ({ request }) => {
   for (const path of pages) {
-    const answer = await request.get(`/og/${card(path)}`);
+    const answer = await request.get(`/og/${card(path)}.jpg`);
     expect(answer.headers()["content-type"], path).toBe("image/jpeg");
     const picture = await answer.body();
     expect(picture.length, path).toBeLessThan(150_000);
     expect(await sharp(picture).metadata()).toMatchObject({ width: 1200, height: 630 });
   }
-  for (const path of ["/og/nothing", "/og/constructor", "/og/..%2f..%2fpackage"]) expect((await request.get(path)).status(), path).toBe(404);
+  for (const path of ["/og/nothing", "/og/nothing.jpg"]) expect((await request.get(path)).status(), path).toBe(404);
 });
 
 test("search engines get a map of every page, but no invitation before launch", async ({ request }) => {

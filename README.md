@@ -58,6 +58,8 @@ Then sign in at `/admin`. Once a database address is set, the server answers eve
 | `npm run render:film` | Re-renders the three scroll films, about 20 minutes. Add a name to do one: `npm run render:film -- apps` (needs `npm run dev` running) |
 | `npm run render:screens` | Re-photographs the sample screens inside the ribbon (needs `npm run dev` running) |
 | `npm run render:share` | Cuts the pictures for the share images, and the icons, from the stills |
+| `npm run render:og` | Draws the pictures shown when a link is sent |
+| `npm run cf:build`, `cf:preview` | Builds the site for Cloudflare, and runs it here as Cloudflare would |
 | `npm run video:film -- clip.mp4 name` | Cuts a real video into the same frame folders (needs ffmpeg) |
 
 ## Change a fact
@@ -66,23 +68,24 @@ With the database on, contact details, prices, questions, projects and testimoni
 
 Client work is in `content/projects.ts`. A project reaches the public site once its client agreed and `permission` is `true`; until then it shows on previews only.
 
-## Go live
+## Go live on Cloudflare
 
-1. **Facts.** Fill in what `npm run facts` lists. The legal pages need the registered name and address; have them read by someone who knows the law.
-2. **Database.** It exists: the Neon project `infinity-web-and-apps-website` in Singapore, the nearest region Neon offers, with its tables in place. Still to do, together with step 4: set `DATABASE_URL` in Vercel to its pooled address, with the two values from `npm run secrets`. Then, on your own computer with the same settings in `.env.local`, run `npm run owner:create`. After later changes to the tables, run `npm run db:migrate` with the direct address.
-3. **Email.** Verify the domain at Resend. Set `RESEND_API_KEY` and `EMAIL_FROM`.
-4. **Address.** Connect the domain in Vercel and set `NEXT_PUBLIC_SITE_URL` to it. **This opens the site to search engines;** until then every page asks not to be listed.
-5. **Paid plan.** Vercel's free plan does not allow commercial use. After changing it, put the timer back (see above) and deploy.
-6. **Visits** (optional). Switch on Web Analytics in the Vercel project and set `NEXT_PUBLIC_ANALYTICS` to `vercel`. No cookies, so no banner.
-7. **Hours.** Save them in the admin under Calendar. Booking opens at that moment.
-8. **Try it.** Send an enquiry from a phone on mobile data. Book a call, move it, cancel it. Send the link to yourself on WhatsApp and look at the picture. Give `/sitemap.xml` to Google Search Console.
+Without a database every page is made while building, so the free plan is enough. The site then hands enquiries and call requests to the visitor's own email app.
 
-Nothing breaks if these happen one at a time, except that a database needs its secrets and the address at the same moment.
+1. In Cloudflare, open Workers & Pages, create an application and import this repository.
+2. Build command: `npm run cf:build`. Deploy command: `npx wrangler deploy`. Choose the branch that holds the site.
+3. As a build variable, set `NEXT_PUBLIC_SITE_URL` to the address, for example `https://example.com`. **This opens the site to search engines;** while it is empty every page asks not to be listed.
+4. After the first deployment, add the domain under Settings, Domains & Routes.
+5. Open the site on a phone, send an enquiry, and send the link to yourself on WhatsApp. Give `/sitemap.xml` to Google Search Console.
+
+To try it here: `npm run cf:build`, then `npm run cf:preview`. Changes to facts, words or projects reach visitors with the next deployment.
+
+**Before the database goes live there,** three things are still to be done: database connections that suit Workers, the timer that calls `/api/cron`, and a place to keep pages that the admin changes (or a paid plan, because pages made for each visit need more computing than the free plan gives). `npm run facts` lists the facts still missing. The database itself exists: the Neon project `infinity-web-and-apps-website` in Singapore.
 
 ## Search and sharing
 
 - Title, description and address of a page: `pageMetadata` in that page's file. Two pages may not share a title; a test checks.
-- The picture shown when a link is sent: words in `content/share.ts`, drawing in `app/og/[page]/route.tsx`. See one at `/og/pricing`.
+- The picture shown when a link is sent: words in `content/share.ts`, drawing in `scripts/render-og.tsx`. Run `npm run render:og` after changing the words or the price. See one at `/og/pricing.jpg`.
 - Data for search engines: `components/StructuredData.tsx`. Questions on a page are added to it by themselves.
 - `/sitemap.xml`, `/robots.txt` and `/llms.txt` are written from the same content as the pages.
 

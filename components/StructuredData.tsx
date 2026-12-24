@@ -26,7 +26,7 @@ export async function BusinessData() {
         name: facts.companyName.value,
         url: siteUrl,
         logo: `${siteUrl}/apple-icon.png`,
-        image: `${siteUrl}/og/home`,
+        image: `${siteUrl}/og/home.jpg`,
         description: "Websites, mobile apps, web apps and dashboards for businesses.",
         email: confirmed(facts.email) ?? undefined,
         telephone: phone ?? undefined,

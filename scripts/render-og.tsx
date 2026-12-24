@@ -1,23 +1,25 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+/**
+ * Draws the picture shown when a link is sent: public/og/<page>.jpg, from the
+ * words in content/share.ts. Run after changing those words or the price:
+ *   npm run render:og
+ */
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { loopPath } from "@/components/LoopMark";
-import { shareCards } from "@/content/share";
-import { publicContent } from "@/lib/server/content";
+import { facts } from "@/content/facts";
+import { shareCards, type ShareCard } from "@/content/share";
 
 const size = { width: 1200, height: 630 };
-const asset = (name: string) => readFile(join(process.cwd(), "assets/share", name));
+const websitePrice = facts.websitePrice.value;
+const asset = (name: string) => readFile(`assets/share/${name}`);
+const [display, text] = await Promise.all([asset("unbounded-600.ttf"), asset("hanken-500.ttf")]);
 
 /** Long titles get smaller type, so that every card has two to four lines. */
 const typeSize = (title: string) => (title.length <= 16 ? 78 : title.length <= 30 ? 64 : title.length <= 42 ? 60 : 50);
 
-export async function GET(_: Request, { params }: { params: Promise<{ page: string }> }) {
-  const { page } = await params;
-  const card = Object.hasOwn(shareCards, page) ? shareCards[page] : undefined;
-  if (!card) return new Response("Not found", { status: 404 });
-
-  const [{ websitePrice }, display, text, photo] = await Promise.all([publicContent(), asset("unbounded-600.ttf"), asset("hanken-500.ttf"), asset(`${card.picture}.jpg`)]);
+async function draw(card: ShareCard) {
+  const photo = await asset(`${card.picture}.jpg`);
   const { width = 0, height = 0 } = await sharp(photo).metadata();
   const tall = height > width;
   const scale = tall ? 1 : Math.min(1, 460 / width);
@@ -55,7 +57,12 @@ export async function GET(_: Request, { params }: { params: Promise<{ page: stri
   );
   // A JPEG is a fraction of the PNG. WhatsApp leaves out pictures that are too heavy.
   const jpeg = await sharp(Buffer.from(await image.arrayBuffer())).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
-  return new Response(new Uint8Array(jpeg), {
-    headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400" },
-  });
+  return jpeg;
+}
+
+await mkdir("public/og", { recursive: true });
+for (const [page, card] of Object.entries(shareCards)) {
+  const jpeg = await draw(card);
+  await writeFile(`public/og/${page}.jpg`, jpeg);
+  console.log(`${page}: ${(jpeg.length / 1024) | 0} KB`);
 }

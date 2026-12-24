@@ -1,0 +1,15 @@
+# Read by Cloudflare for files. Pages get their headers from next.config.ts and proxy.ts.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/films/*
+  Cache-Control: public, max-age=86400
+/stills/*
+  Cache-Control: public, max-age=86400
+/screens/*
+  Cache-Control: public, max-age=86400
+/textures/*
+  Cache-Control: public, max-age=86400

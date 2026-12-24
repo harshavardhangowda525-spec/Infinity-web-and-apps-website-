@@ -3,11 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Closing, Daylight, Opening } from "@/components/InnerPage";
 import { MorePictures, SiteWindow } from "@/components/inner/SiteWindow";
+import { madeOnce } from "@/content/site";
 import { publicContent } from "@/lib/server/content";
 import { pageMetadata } from "@/lib/seo";
 import { Trail } from "@/components/StructuredData";
 
 type Props = { params: Promise<{ slug: string }> };
+
+// Its presence alone makes these pages fixed, so it is there only when they are made once.
+export const generateStaticParams = madeOnce ? async () => (await publicContent()).projects.map(({ slug }) => ({ slug })) : undefined;
 
 const find = async ({ params }: Props) => {
   const { slug } = await params;

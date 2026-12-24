@@ -5,7 +5,6 @@ import { Closing, Daylight, Opening, Row } from "@/components/InnerPage";
 import { Restyle } from "@/components/inner/Restyle";
 import { Still } from "@/components/Still";
 import { industries } from "@/content/industries";
-import { kinds, type Kind } from "@/lib/designKinds";
 import { publicContent } from "@/lib/server/content";
 import { pageMetadata } from "@/lib/seo";
 import { Trail } from "@/components/StructuredData";
@@ -19,8 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function Websites({ searchParams }: { searchParams: Promise<{ type?: string | string[] }> }) {
-  const { type } = await searchParams;
+export default function Websites() {
   return (
     <>
       <Trail to={[["Business websites", "/websites"]]} />
@@ -45,7 +43,7 @@ export default async function Websites({ searchParams }: { searchParams: Promise
         </Row>
       </Daylight>
       <Offer />
-      <Restyle first={typeof type === "string" && Object.hasOwn(kinds, type) ? (type as Kind) : "clinic"} />
+      <Restyle />
       <Daylight>
         <h2 className="display mb-10 max-w-[16ch] text-[clamp(1.875rem,4.2vw,3.5rem)] md:mb-16">Is it one of these?</h2>
         <ul className="border-b-2 border-ink">

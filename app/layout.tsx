@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { headers } from "next/headers";
-import { launched, siteUrl } from "@/content/site";
+import { launched, madeOnce, siteUrl } from "@/content/site";
 import { arrivalScript } from "@/lib/arrival";
 import { publicContent } from "@/lib/server/content";
 import { homeTitle, sharing } from "@/lib/seo";
@@ -48,7 +48,8 @@ export const viewport: Viewport = { themeColor: "#06070f", colorScheme: "dark" }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Asking for the nonce also makes every page render per request, as the script policy needs.
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // Pages made once carry a list of their scripts instead: see scripts/cf-pages.ts.
+  const nonce = madeOnce ? undefined : ((await headers()).get("x-nonce") ?? undefined);
   return (
     <html lang="en-IN" className={`${unbounded.variable} ${hanken.variable} ${rupee.variable}`} suppressHydrationWarning>
       <head>

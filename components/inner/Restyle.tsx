@@ -1,19 +1,28 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { keepDesign, NAME_LIMIT } from "@/lib/design";
 import { kinds, type Kind } from "@/lib/designKinds";
 import { samples } from "./samples";
+
+/** The trade in the address, as in /websites?type=gym. Read here, so that the page itself is the same for everyone. */
+const askedFor = (): Kind => {
+  const type = new URLSearchParams(location.search).get("type") ?? "";
+  return Object.hasOwn(kinds, type) ? (type as Kind) : "clinic";
+};
+const never = () => () => {};
 
 /**
  * The one showpiece of /websites: a homepage that changes as you type. Four
  * prepared templates, drawn in the page itself; nothing is sent anywhere
  * until the visitor asks for it.
  */
-export function Restyle({ first }: { first: Kind }) {
+export function Restyle() {
   const [business, setBusiness] = useState("");
-  const [kind, setKind] = useState<Kind>(first);
+  const asked = useSyncExternalStore(never, askedFor, () => "clinic" as const);
+  const [picked, setKind] = useState<Kind>();
+  const kind = picked ?? asked;
   const router = useRouter();
   const { invented, Page } = samples[kind];
   const name = business.trim() || invented;

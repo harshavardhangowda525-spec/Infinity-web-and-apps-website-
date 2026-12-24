@@ -108,7 +108,7 @@
 
 **Search engines are kept out until `NEXT_PUBLIC_SITE_URL` is set.** A preview or a half-finished copy must not compete with the real site. Setting the address is the launch switch.
 
-**Each page has its own share picture,** drawn on request with the current price and sent as a JPEG of under 60 KB, because WhatsApp drops heavy pictures. Invented businesses are labelled there too.
+**Each page has its own share picture,** drawn by `npm run render:og` and kept as a JPEG of under 60 KB, because WhatsApp drops heavy pictures. Invented businesses are labelled there too.
 
 **Structured data repeats only what the page shows.** No ratings, no reviews, no address beyond the city. The price has no word about GST, since that is not confirmed.
 
@@ -137,3 +137,15 @@
 **Each website scrolls inside its own window,** from its header to its footer, while the page stays still. At the end the page goes on, so nobody gets stuck. On a computer both the window and the phone in front of it scroll. On a phone only the phone version is shown, because the computer version would be too small to read, with room at both sides to scroll the page. The websites are pictures cut into pieces, so only what is looked at is fetched. Left out: the section of Namma Physiotherapy Centre that names patients.
 
 **The admin adds to this list.** A project saved there with the same address replaces the text here and keeps the pictures.
+
+## Cloudflare
+
+**The owner chose Cloudflare's free plan.** It allows 10 ms of computing per visit and 3 MB of code. Building each page per visit took 12 to 16 ms, and drawing the share pictures on request put the code over the limit. So pages are made while building and the share pictures are files.
+
+**Finished pages skip the site's engine.** `cloudflare/worker.ts` hands them out as files. Measured in Cloudflare's local runtime, with the runtime's own cost taken off, a page needs about 3 ms, moving between pages 6 ms and the page for wrong addresses 7 ms.
+
+**The script policy stays strict.** A page made in advance cannot hold a code that is new for every visit. Instead `scripts/cf-pages.ts` lists the fingerprint of every script inside each page, and the browser runs those and the site's own files, nothing else.
+
+**`proxy.ts` runs through a part of OpenNext that its makers call experimental.** On the public site only page data and wrong addresses pass through it. Run the browser tests against `npm run cf:preview -- --port 3100` after every update of Next.js or OpenNext.
+
+**The price on the share pictures comes from `content/facts.ts`,** not from the admin. After a change there, draw them again.

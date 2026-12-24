@@ -3,7 +3,7 @@ import { Daylight, Lines, Opening, Row } from "@/components/InnerPage";
 import { LegalIdentity } from "@/components/LegalIdentity";
 import { Trail } from "@/components/StructuredData";
 import { facts } from "@/content/facts";
-import { mailto } from "@/content/site";
+import { hostName, mailto } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 import { backendOn, env } from "@/lib/server/env";
 
@@ -76,7 +76,7 @@ export default function Privacy() {
         <Row title="Who else handles it">
           <Lines
             items={[
-              "Vercel runs this website and briefly logs visits, including network addresses, to keep it working and safe",
+              `${hostName} runs this website and briefly logs visits, including network addresses, to keep it working and safe`,
               ...(stored ? ["Neon holds the database with enquiries and calls", "Resend delivers our emails"] : []),
               ...(crm ? ["Our own customer system, where we follow up enquiries"] : []),
               "Google holds our mailbox",

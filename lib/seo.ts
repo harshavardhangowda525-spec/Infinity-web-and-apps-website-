@@ -12,7 +12,7 @@ export function sharing({ title, description, picture, path = "/" }: { title: st
       url: path,
       title,
       description,
-      images: [{ url: `/og/${picture}`, width: 1200, height: 630, type: "image/jpeg", alt: title }],
+      images: [{ url: `/og/${picture}.jpg`, width: 1200, height: 630, type: "image/jpeg", alt: title }],
     },
     twitter: { card: "summary_large_image" },
   };

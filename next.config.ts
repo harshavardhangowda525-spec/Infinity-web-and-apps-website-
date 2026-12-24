@@ -7,7 +7,14 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), gyroscope=(), accelerometer=()" },
 ];
 
+/** `npm run cf:build` sets this. */
+const onCloudflare = process.env.SITE_HOST === "cloudflare";
+
 const nextConfig: NextConfig = {
+  env: {
+    HOST_NAME: onCloudflare ? "Cloudflare" : "Vercel",
+    MADE_ONCE: onCloudflare && !process.env.DATABASE_URL?.trim() ? "yes" : "no",
+  },
   poweredByHeader: false,
   // The full Content Security Policy of pages is written per request in proxy.ts.
   headers: async () => [

@@ -4,11 +4,15 @@ import { notFound } from "next/navigation";
 import { Closing, Daylight, Opening, QuestionList } from "@/components/InnerPage";
 import { Still } from "@/components/Still";
 import { industries, industryBySlug } from "@/content/industries";
+import { madeOnce } from "@/content/site";
 import { publicContent } from "@/lib/server/content";
 import { pageMetadata } from "@/lib/seo";
 import { Trail } from "@/components/StructuredData";
 
 type Props = { params: Promise<{ industry: string }> };
+
+// Its presence alone makes these pages fixed, so it is there only when they are made once.
+export const generateStaticParams = madeOnce ? () => industries.map(({ slug }) => ({ industry: slug })) : undefined;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const industry = industryBySlug((await params).industry);

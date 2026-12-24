@@ -7,6 +7,12 @@ import { confirmed, facts } from "./facts";
 export const launched = Boolean(process.env.NEXT_PUBLIC_SITE_URL?.trim());
 const vercelAddress = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || (vercelAddress ? `https://${vercelAddress}` : "http://localhost:3000")).replace(/\/$/, "");
+
+// Both are decided in next.config.ts while building, and stay as they were then.
+export const hostName = process.env.HOST_NAME;
+/** On Cloudflare without a database every page is made once, while building, so a visit costs almost no computing. */
+export const madeOnce = process.env.MADE_ONCE === "yes";
+
 export const clientPortalUrl = process.env.NEXT_PUBLIC_CLIENT_PORTAL_URL || null;
 
 export const navigation = [
