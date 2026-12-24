@@ -35,7 +35,7 @@ export function AppsFilm() {
                   Book a call
                 </Link>
               </div>
-              <p className="mt-2 text-sm text-mist md:mt-6">Sample designs. These businesses are invented.</p>
+              <p className="mt-2 text-sm text-mist md:mt-6">Concept designs</p>
             </div>
           </article>
           {flows.map(([title, text], i) => (
@@ -46,7 +46,7 @@ export function AppsFilm() {
               <div>
                 <h2 className="display text-[clamp(1.875rem,3.8vw,4rem)]">{title}</h2>
                 <p className="mt-4 max-w-[27rem] text-lg md:mt-6 md:text-xl md:leading-normal">{text}</p>
-                <p className="mt-2 text-sm text-mist md:mt-6">Sample design</p>
+                <p className="mt-2 text-sm text-mist md:mt-6">Concept design</p>
               </div>
             </article>
           ))}

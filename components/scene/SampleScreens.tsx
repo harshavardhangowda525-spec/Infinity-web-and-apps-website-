@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 /**
  * Invented businesses, drawn only to show what a finished screen looks like.
  * Photographed by scripts/render-stills.ts and shown inside the ribbon with
- * the caption "Sample design".
+ * the caption "Concept design".
  */
 const box = (w: number, h: number, children: ReactNode, background: string, corners = 26) => (
   <div id="screen" style={{ position: "fixed", zIndex: 99, inset: "0 auto auto 0", width: w, height: h, background, overflow: "hidden", borderRadius: corners }}>
@@ -103,7 +103,6 @@ function Chart() {
       <div style={{ position: "absolute", left: 24, top: 6 }}>
         <div style={{ fontSize: 30, fontWeight: 600 }}>Appointments this week</div>
         <div style={{ fontSize: 124, lineHeight: 1, fontWeight: 700, letterSpacing: "-0.05em" }}>46</div>
-        <div style={{ fontSize: 26, color: "#4a4d5c", marginTop: 8 }}>Sample data</div>
       </div>
       {[0.36, 0.53, 0.7].map((y) => (
         <div key={y} style={{ position: "absolute", left: 24, right: 24, top: `${y * 100}%`, borderTop: "2px solid #06070f1f" }} />

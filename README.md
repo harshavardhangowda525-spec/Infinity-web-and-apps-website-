@@ -73,9 +73,9 @@ Client work is in `content/projects.ts`. A project reaches the public site once 
 Without a database every page is made while building, so the free plan is enough. The site then hands enquiries and call requests to the visitor's own email app.
 
 1. In Cloudflare, open Workers & Pages, create an application and import this repository.
-2. Build command: `npm run cf:build`. Deploy command: `npx wrangler deploy`. Choose the branch that holds the site.
-3. As a build variable, set `NEXT_PUBLIC_SITE_URL` to the address, for example `https://example.com`. **This opens the site to search engines;** while it is empty every page asks not to be listed.
-4. After the first deployment, add the domain under Settings, Domains & Routes.
+2. Build command: `npm run cf:build`. Deploy command: `npx wrangler deploy`. The branch is `main`.
+3. The address, `https://infinitywebandapps.in`, is part of `cf:build`. **The Cloudflare version is therefore open to search engines from its first deployment;** previews elsewhere still ask not to be listed.
+4. Add `infinitywebandapps.in` and `www.infinitywebandapps.in` under Settings, Domains & Routes. The second forwards to the first.
 5. Open the site on a phone, send an enquiry, and send the link to yourself on WhatsApp. Give `/sitemap.xml` to Google Search Console.
 
 To try it here: `npm run cf:build`, then `npm run cf:preview`. Changes to facts, words or projects reach visitors with the next deployment.

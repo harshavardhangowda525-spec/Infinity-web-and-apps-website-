@@ -8,7 +8,7 @@ import { Trail } from "@/components/StructuredData";
 export const metadata: Metadata = pageMetadata({
   path: "/web-apps",
   title: "Web apps and dashboards",
-  description: "Replace the register, the spreadsheet and the WhatsApp groups with one screen that shows how the business is doing. Try a sample dashboard.",
+  description: "Replace the register, the spreadsheet and the WhatsApp groups with one screen that shows how the business is doing. Try the dashboard yourself.",
 });
 
 export default function WebApps() {

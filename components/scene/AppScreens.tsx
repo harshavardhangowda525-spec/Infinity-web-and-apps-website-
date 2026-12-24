@@ -2,7 +2,7 @@ import { Bar, Line, PhoneScreen, title } from "./phone";
 
 /**
  * Three invented apps, two moments each: the screen someone acts on and the
- * screen that answers. Photographed for the film on /apps, "Sample design".
+ * screen that answers. Photographed for the film on /apps, "Concept design".
  */
 const copper = { paper: "#f7e9e0", ink: "#3b1420", accent: "#b8432f", rule: "#3b142026" };
 

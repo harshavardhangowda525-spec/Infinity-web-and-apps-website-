@@ -29,7 +29,7 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
     "render:share": "tsx scripts/render-share.ts",
     "render:og": "tsx scripts/render-og.tsx",
-    "cf:build": "SITE_HOST=cloudflare opennextjs-cloudflare build && opennextjs-cloudflare populateCache local && tsx scripts/cf-pages.ts",
+    "cf:build": "SITE_HOST=cloudflare NEXT_PUBLIC_SITE_URL=https://infinitywebandapps.in opennextjs-cloudflare build && opennextjs-cloudflare populateCache local && tsx scripts/cf-pages.ts",
     "cf:preview": "wrangler dev",
     "cf:deploy": "opennextjs-cloudflare deploy"
   },

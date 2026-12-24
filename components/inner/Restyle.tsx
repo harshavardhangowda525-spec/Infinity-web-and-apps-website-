@@ -56,7 +56,7 @@ export function Restyle() {
           </fieldset>
 
           <div className="md:col-span-12">
-            <div className="ribbon-frame" role="img" aria-label={`A sample homepage for ${name}, designed for a ${kinds[kind].toLowerCase()}.`}>
+            <div className="ribbon-frame" role="img" aria-label={`A homepage for ${name}, designed for a ${kinds[kind].toLowerCase()}.`}>
               <p aria-hidden="true" className="ribbon-tab">
                 <span className="truncate">{name}</span>
               </p>
@@ -67,7 +67,7 @@ export function Restyle() {
                 </div>
               </div>
             </div>
-            <p className="mt-4 text-base text-mist">Sample design. Every price and detail in it is invented; yours will be made for your business.</p>
+            <p className="mt-4 text-base text-mist">Concept design. Yours will be made for your business, with your own prices and photos.</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4 md:col-span-12">

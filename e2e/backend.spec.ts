@@ -92,7 +92,7 @@ test("with email down the visitor is still thanked, and nothing is lost", async 
 test("a sample from the demo arrives with the enquiry, and so does the page an email sent them to", async ({ browser }) => {
   const page = await visitor(browser);
   await page.goto("/for/dental-clinics?ref=dental-7");
-  await page.getByRole("link", { name: "Try a sample with your name on it" }).click();
+  await page.getByRole("link", { name: "See one with your name on it" }).click();
   await page.getByLabel("Your business name").fill("Farah Dental");
   await page.getByRole("button", { name: "Send it to us" }).click();
   await expect(page).toHaveURL(/\/contact$/);
@@ -108,7 +108,7 @@ test("a sample from the demo arrives with the enquiry, and so does the page an e
   expect((await about())[0]!.text).toMatch(/dental-7/);
   // Sent once, it does not follow them into the next enquiry.
   await page.goto("/contact");
-  await expect(page.getByText("your sample clinic homepage")).toHaveCount(0);
+  await expect(page.getByText("your clinic homepage")).toHaveCount(0);
 });
 
 test("the server refuses what the page would never send", async ({ browser }) => {
@@ -250,7 +250,7 @@ test("an enquiry is added by hand and deleted for good", async () => {
 test("what the owner saves is on the site for the next visitor, and permission comes before publishing", async ({ browser }) => {
   const page = await visitor(browser);
   await page.goto("/?tier=still");
-  await expect(page.locator("a[href*='wa.me']")).toHaveCount(0);
+  await expect(page.locator("a[href*='wa.me/916360471652']").first()).toBeAttached();
   await owner.goto("/admin/content");
   await owner.getByLabel("WhatsApp number").fill("+91 98765 00000");
   await owner.getByLabel("Price of a standard website, in rupees").fill("12,500");
@@ -258,6 +258,7 @@ test("what the owner saves is on the site for the next visitor, and permission c
   await expect(owner.getByText("Saved. The site shows it now.")).toBeVisible();
   await page.goto("/?tier=still");
   await expect(page.locator("a[href*='wa.me/919876500000']").first()).toBeAttached();
+  await expect(page.locator("a[href*='wa.me/916360471652']")).toHaveCount(0);
   await expect(page.getByText("₹12,500").first()).toBeVisible();
   await expect(page.getByText("₹10,000")).toHaveCount(0);
   const offer = await page.locator('script[type="application/ld+json"]').first().textContent();

@@ -155,3 +155,9 @@
 **AI automations are a service of their own,** at the owner's request (24 December 2026): a page, a place on the home page, in the menu, the prices and the enquiry form. The examples are prepared and say so; no AI runs on this site. The page also says what is better left to a person, and that AI makes mistakes.
 
 **Orbit gets one hint.** The brief allowed only a footer link. The owner asked for a single clue: that something new is coming, by affordable monthly subscription. It stands once, near the end of the home page, with no features, picture, price or date. "No one else offers this price" is left out, because it cannot be shown to be true. The footer link still waits for Orbit's address.
+
+## Launch wording and WhatsApp
+
+**"Sample" and "invented" are gone from the pages,** at the owner's request (24 December 2026). The brief wanted demo pictures labelled, so they now say "Concept design", and the terms still say in one paragraph that those businesses are our own creations and not clients. Real client work stays on /work.
+
+**Enquiries open WhatsApp** with the message written, in a new tab so the form stays behind it. Email is the second choice. Once a database is connected the form stores the enquiry instead.

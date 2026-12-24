@@ -3,7 +3,7 @@ import Link from "next/link";
 import { EnquiryForm } from "@/components/home/EnquiryForm";
 import { confirmed, facts } from "@/content/facts";
 import { mailto } from "@/content/site";
-import { hello, telLink, waLink } from "@/lib/phone";
+import { hello, readable, telLink, waLink } from "@/lib/phone";
 import { weeklyHours } from "@/lib/server/bookings";
 import { publicContent } from "@/lib/server/content";
 import { backendOn } from "@/lib/server/env";
@@ -14,7 +14,7 @@ import { Trail } from "@/components/StructuredData";
 export const metadata: Metadata = pageMetadata({
   path: "/contact",
   title: "Contact",
-  description: "Tell us about your business by form or email, or book a call. We reply within one working day.",
+  description: "Tell us about your business by form, WhatsApp or email, or book a call. We reply within one working day.",
 });
 
 /** The hours saved in the admin. None are shown before that. */
@@ -32,7 +32,7 @@ export default async function Contact() {
   const [{ phone, whatsapp }, open] = await Promise.all([publicContent(), hours()]);
   const email = confirmed(facts.email);
   const ways = [
-    whatsapp && { name: "WhatsApp", text: phone ?? "Open a chat", href: waLink(whatsapp, hello) },
+    whatsapp && { name: "WhatsApp", text: readable(whatsapp), href: waLink(whatsapp, hello) },
     phone && { name: "Call", text: phone, href: telLink(phone) },
     email && { name: "Email", text: email, href: mailto("A website for my business") },
   ].filter((way) => way !== null && way !== "");

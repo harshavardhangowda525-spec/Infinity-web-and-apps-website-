@@ -81,7 +81,7 @@ export function Jobs() {
           </dl>
         </div>
       </div>
-      <p className="mt-6 text-base text-ink-soft">Prepared examples with invented data. Yours would be built around the tools you already use.</p>
+      <p className="mt-6 text-base text-ink-soft">Three examples of what we can build. Yours would be built around the tools you already use.</p>
     </div>
   );
 }

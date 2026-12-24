@@ -11,7 +11,7 @@ import { publicContent } from "@/lib/server/content";
 export const metadata: Metadata = pageMetadata({
   path: "/terms",
   title: "Terms",
-  description: "The terms of using this website, in plain words: prices and quotes, booking a call, sample designs and what you send us.",
+  description: "The terms of using this website, in plain words: prices and quotes, booking a call, concept designs and what you send us.",
 });
 
 export default async function Terms() {
@@ -48,8 +48,8 @@ export default async function Terms() {
         <Row title="Booking a call">
           <p>A call takes about 20 minutes. If the time no longer suits you, please move or cancel it. If something stops us from calling, we will tell you and find another time.</p>
         </Row>
-        <Row title="Sample designs">
-          <p>The businesses in our sample designs, such as Little Fern Dental and Ironleaf Gym, are invented, and so are their prices and numbers. They show how a site or an app could look. They are not clients and promise no result.</p>
+        <Row title="Concept designs">
+          <p>The businesses in our concept designs, such as Little Fern Dental and Ironleaf Gym, are our own creations, and so are their prices and numbers. They show how a site or an app could look. Our clients are on the Work page.</p>
         </Row>
         <Row title="What you send us">
           <p>Please send only words, pictures and logos that you may use. They remain yours. We use them to answer you and to do the work you ask for.</p>

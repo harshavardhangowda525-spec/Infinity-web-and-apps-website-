@@ -14,9 +14,17 @@ import { waLink } from "@/lib/phone";
 
 const away = "We could not reach the server, so nothing was sent. Please check your connection, or use the button below.";
 
+/** Opens a tab that cannot reach back into this page. False when the browser refuses. */
+function openTab(address: string) {
+  const tab = window.open(address, "_blank");
+  if (tab) tab.opener = null;
+  return tab !== null;
+}
+
 /**
- * `stored` is false only when no database is connected. Sending then hands the
- * finished message to the visitor's own email app, and says so.
+ * `stored` is false only when no database is connected. Sending then opens
+ * WhatsApp with the finished message, or the visitor's email app while no
+ * WhatsApp number is confirmed, and says that one tap is left.
  */
 export function EnquiryForm({ whatsapp, stored, title = "Tell us about your business" }: { whatsapp: string | null; stored: boolean; title?: string | null }) {
   const state = useEnquiryForm();
@@ -54,7 +62,8 @@ export function EnquiryForm({ whatsapp, stored, title = "Tell us about your busi
     setProblem("");
     if (!stored) {
       finish("handed over");
-      window.location.href = byEmail;
+      // A new tab keeps the way back to the form. Browsers that refuse one go there directly.
+      if (!byWhatsapp || !openTab(byWhatsapp)) window.location.assign(byWhatsapp || byEmail);
       return;
     }
     setStage("sending");
@@ -79,13 +88,13 @@ export function EnquiryForm({ whatsapp, stored, title = "Tell us about your busi
         </h2>
         {stage === "handed over" && (
           <p className="mt-4 max-w-[26rem]">
-            Your email app should now be open with your message ready. Press send there, and we will reply within one working day.
+            {byWhatsapp ? "WhatsApp" : "Your email app"} should now be open with your message ready. Press send there, and we will reply within one working day.
           </p>
         )}
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           {byWhatsapp && (
             <a href={byWhatsapp} className="button">
-              {stage === "sent" ? "In a hurry? WhatsApp us" : "Send on WhatsApp instead"}
+              {stage === "sent" ? "In a hurry? WhatsApp us" : "Open WhatsApp again"}
             </a>
           )}
           {stage === "handed over" && (
@@ -96,7 +105,11 @@ export function EnquiryForm({ whatsapp, stored, title = "Tell us about your busi
         </div>
         {stage === "handed over" && (
           <p className="mt-6 text-base text-mist">
-            Nothing opened? Write to <span className="text-bone">{confirmed(facts.email)}</span>
+            Nothing opened?{" "}
+            <a href={byEmail} className="inline-link">
+              Send it by email
+            </a>{" "}
+            to <span className="text-bone">{confirmed(facts.email)}</span>
           </p>
         )}
       </div>
@@ -124,12 +137,12 @@ export function EnquiryForm({ whatsapp, stored, title = "Tell us about your busi
         )}
       </div>
       <button type="submit" className="button mt-6 w-full" aria-disabled={stage === "sending"}>
-        {stage === "sending" ? "Sending…" : "Send enquiry"}
+        {stage === "sending" ? "Sending…" : stored || !byWhatsapp ? "Send enquiry" : "Send on WhatsApp"}
       </button>
       {byWhatsapp && (
         <p className="mt-3 text-center">
-          <a href={byWhatsapp} className="link">
-            Send on WhatsApp instead
+          <a href={stored ? byWhatsapp : byEmail} className="link">
+            {stored ? "Send on WhatsApp instead" : "Send by email instead"}
           </a>
         </p>
       )}

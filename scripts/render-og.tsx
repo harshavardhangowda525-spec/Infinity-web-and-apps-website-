@@ -43,7 +43,7 @@ async function draw(card: ShareCard) {
         <div style={{ display: "flex", flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
           {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- drawn into the picture, not shown on a page */}
           <img src={`data:image/jpeg;base64,${photo.toString("base64")}`} width={(tall ? 0.86 : scale) * width} height={(tall ? 0.86 : scale) * height} />
-          {card.sample && <div style={{ display: "flex", fontSize: 22, color: "#8d92a6", marginTop: 10 }}>Sample design</div>}
+          {card.sample && <div style={{ display: "flex", fontSize: 22, color: "#8d92a6", marginTop: 10 }}>Concept design</div>}
         </div>
       </div>
     ),

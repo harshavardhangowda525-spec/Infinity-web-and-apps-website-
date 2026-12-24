@@ -69,7 +69,7 @@ export function Make() {
                   <Link href={href} className="link mt-2 md:mt-4">
                     {link}
                   </Link>
-                  <p className="mt-1 text-sm text-ink-soft md:mt-6">Sample design</p>
+                  <p className="mt-1 text-sm text-ink-soft md:mt-6">Concept design</p>
                 </div>
               </article>
             ))}

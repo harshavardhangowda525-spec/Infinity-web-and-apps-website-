@@ -1,7 +1,11 @@
 import { mailto } from "@/content/site";
+import { waLink } from "@/lib/phone";
+import { publicContent } from "@/lib/server/content";
+
 
 /** One hint, in this one place. Orbit gets its own website; nothing here shows what it does or looks like. */
-export function ComingSoon() {
+export async function ComingSoon() {
+  const { whatsapp } = await publicContent();
   return (
     <section data-ground-section="ink" aria-labelledby="orbit-title" className="ground-ink">
       <div className="shell py-20 md:py-28">
@@ -11,7 +15,7 @@ export function ComingSoon() {
           </h2>
           <div className="md:col-span-5 md:col-start-8">
             <p className="text-lg leading-normal">Our own software for running your business, on a monthly subscription a small business can afford.</p>
-            <a href={mailto("Tell me when Orbit is ready")} className="link mt-2">
+            <a href={whatsapp ? waLink(whatsapp, "Hello, please tell me when Orbit is ready.") : mailto("Tell me when Orbit is ready")} className="link mt-2">
               Tell me when it&apos;s ready
             </a>
           </div>

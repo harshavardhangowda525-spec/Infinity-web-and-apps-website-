@@ -55,7 +55,7 @@ export default function Privacy() {
                   "What you need, and anything you write in the message",
                   "Your email address, if you give one",
                   "The time of your call, if you book one",
-                  "The sample homepage you made, if you send it along",
+                  "The homepage design you chose, if you send it along",
                   "How you found us: the first page you opened, the name of the site you came from, and any label on the link",
                   "The words you agreed to, and when",
                 ]}
@@ -64,7 +64,7 @@ export default function Privacy() {
             </>
           ) : (
             <>
-              <p>Our form writes an email for you in your own email app. This website keeps no copy. We receive only what you then send, and it stays in our mailbox.</p>
+              <p>Our form writes a message for you and opens it in WhatsApp, or in your email app if you choose that. This website keeps no copy. We receive only what you then send, and it stays in our chat or mailbox.</p>
               <p>It usually holds your name, phone number, business name, what you need and your message.</p>
             </>
           )}
@@ -80,13 +80,13 @@ export default function Privacy() {
               ...(stored ? ["Neon holds the database with enquiries and calls", "Resend delivers our emails"] : []),
               ...(crm ? ["Our own customer system, where we follow up enquiries"] : []),
               "Google holds our mailbox",
-              "WhatsApp or Instagram, only if you choose to write to us there",
+              "WhatsApp or Instagram, when you write to us there",
             ]}
           />
           <p>They handle it so that we can run this site and answer you. Some of them do so on computers outside India.</p>
         </Row>
         <Row title="What stays in your browser">
-          <p>We set no cookies for visitors. Your browser itself remembers a few things, such as whether you switched motion off, how your visit began, and the sample homepage you made. Apart from the motion setting, they are gone when you close the tab.</p>
+          <p>We set no cookies for visitors. Your browser itself remembers a few things, such as whether you switched motion off, how your visit began, and the homepage design you chose. Apart from the motion setting, they are gone when you close the tab.</p>
           {counted && <p>We count visits to our pages with Vercel Web Analytics. It uses no cookies and does not follow you to other sites.</p>}
           {stored && <p>To stop spam, we count how often a form is sent from one address or number. Both are scrambled first, and the count is cleared after about a day.</p>}
         </Row>

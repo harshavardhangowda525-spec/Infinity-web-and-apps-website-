@@ -45,7 +45,7 @@ export function DeskFilm() {
                       Try it yourself
                     </a>
                   )}
-                  <p className="mt-1 text-sm text-mist md:mt-6">Sample data</p>
+                  <p className="mt-1 text-sm text-mist md:mt-6">Concept dashboard</p>
                 </div>
               </article>
             );

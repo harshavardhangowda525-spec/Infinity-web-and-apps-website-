@@ -175,10 +175,10 @@ function TileChat() {
     card,
     <div style={{ padding: "10px 0 0 0" }}>
       <Heading>Messages to answer</Heading>
-      {["Can I come at 5 today?", "Fee for cleaning?"].map((text) => (
+      {[["Can I come at 5 today?", "Reply with free times"], ["Fee for cleaning?", "Reply with the fee"]].map(([text, reply]) => (
         <div key={text} style={{ borderTop: `3px solid ${ink}26`, padding: "26px 0", fontSize: 36 }}>
           {text}
-          <div style={{ color: soft, fontSize: 31, marginTop: 8 }}>Reply with free times</div>
+          <div style={{ color: soft, fontSize: 31, marginTop: 8 }}>{reply}</div>
         </div>
       ))}
     </div>,
@@ -194,7 +194,6 @@ function DashboardBase() {
     <>
       <div style={{ display: "flex", alignItems: "center", gap: 40, height: 190, padding: "0 56px", fontSize: 38 }}>
         <b style={{ fontSize: 50, marginRight: "auto" }}>{clinic}</b>
-        <span style={{ color: soft }}>Sample data</span>
         <span>Wednesday 14 October</span>
       </div>
       <div style={{ position: "absolute", left: 1455, top: 720, width: 460, borderTop: `3px solid ${ink}26`, paddingTop: 26, fontSize: 36 }}>

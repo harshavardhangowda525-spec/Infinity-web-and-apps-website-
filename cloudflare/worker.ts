@@ -22,7 +22,14 @@ const headers = {
 
 const worker = {
   async fetch(request: Request, env: Env, context: Context): Promise<Response> {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    // One address only, so that links and search engines never see two copies.
+    if (url.hostname.startsWith("www.")) {
+      url.hostname = url.hostname.slice(4);
+      url.protocol = "https:";
+      return Response.redirect(url.href, 301);
+    }
+    const { pathname } = url;
     const page = Object.hasOwn(finished, pathname) ? finished[pathname] : undefined;
     if (page && (request.method === "GET" || request.method === "HEAD") && !request.headers.has("rsc")) {
       const known = request.headers.get("if-none-match");

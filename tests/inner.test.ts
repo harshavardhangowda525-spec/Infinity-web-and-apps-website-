@@ -54,8 +54,8 @@ describe("the films' captions", () => {
 });
 
 it("a design reads plainly in the owner's email, with or without a name", () => {
-  for (const kind of Object.keys(kinds) as Kind[]) expect(designChoices({ business: "", kind })).toEqual({ "Sample design": `${kinds[kind]} homepage` });
-  expect(designChoices({ business: "Rao Clinic", kind: "clinic" })).toEqual({ "Sample design": "Clinic homepage", "Name on it": "Rao Clinic" });
+  for (const kind of Object.keys(kinds) as Kind[]) expect(designChoices({ business: "", kind })).toEqual({ "Design chosen": `${kinds[kind]} homepage` });
+  expect(designChoices({ business: "Rao Clinic", kind: "clinic" })).toEqual({ "Design chosen": "Clinic homepage", "Name on it": "Rao Clinic" });
 });
 
 describe("how a visit began", () => {

@@ -189,8 +189,9 @@ test("questions open by keyboard, and unconfirmed answers stay out", async ({ pa
 });
 
 test("the enquiry form explains what is missing, keeps what was typed, and is honest about sending", async ({ page }) => {
+  await page.context().route("https://wa.me/**", (route) => route.fulfill({ contentType: "text/html", body: "WhatsApp" }));
   await page.goto("/?tier=low");
-  const send = page.getByRole("button", { name: "Send enquiry" });
+  const send = page.getByRole("button", { name: "Send on WhatsApp" });
   await page.getByLabel("Name", { exact: true }).fill("Asha Rao");
   await send.click();
   await expect(page.getByLabel("Phone or WhatsApp")).toBeFocused();
@@ -200,7 +201,11 @@ test("the enquiry form explains what is missing, keeps what was typed, and is ho
   await page.getByLabel("Business name").fill("Test Clinic");
   await page.getByLabel("What you need").selectOption("Website");
   await page.getByRole("checkbox").check();
-  await send.click();
+  const [chat] = await Promise.all([page.waitForEvent("popup"), send.click()]);
+  await chat.waitForURL(/^https:\/\/wa\.me\/916360471652\?text=/);
+  const message = new URL(chat.url()).searchParams.get("text");
+  for (const part of ["Asha Rao", "98765 43210", "Test Clinic", "Website"]) expect(message).toContain(part);
+  await chat.close();
   const thanks = page.getByRole("heading", { name: "Thanks, Asha. One tap left." });
   await expect(thanks).toBeFocused();
   await expect(page.locator("#contact")).toHaveAttribute("data-sent", "true");
@@ -229,7 +234,7 @@ test("a page that does not exist says so, and leads home", async ({ page }) => {
 
 test("the sample homepage takes the visitor's name and trade, and goes with the enquiry", async ({ page }) => {
   await page.goto("/for/gyms");
-  await page.getByRole("link", { name: "Try a sample with your name on it" }).click();
+  await page.getByRole("link", { name: "See one with your name on it" }).click();
   await expect(page).toHaveURL(/\/websites\?type=gym#try$/);
   await expect(page.getByRole("radio", { name: "Gym" })).toBeChecked();
   const requests: string[] = [];
@@ -237,19 +242,19 @@ test("the sample homepage takes the visitor's name and trade, and goes with the 
   await page.getByLabel("Your business name").fill("Rao & <b>Sons</b>");
   for (const kind of ["Clinic", "Salon", "Shop", "Gym"]) {
     await page.locator(".pick", { hasText: kind }).click();
-    await expect(page.getByRole("img", { name: `A sample homepage for Rao & <b>Sons</b>, designed for a ${kind.toLowerCase()}.` })).toBeVisible();
+    await expect(page.getByRole("img", { name: `A homepage for Rao & <b>Sons</b>, designed for a ${kind.toLowerCase()}.` })).toBeVisible();
     await expect(page.locator(".ribbon-screen")).toContainText("Rao & <b>Sons</b>");
   }
   expect(requests, "nothing leaves the browser").toEqual([]);
   await page.getByRole("button", { name: "Send it to us" }).click();
   await expect(page).toHaveURL(/\/contact$/);
-  await expect(page.getByText("your sample gym homepage for Rao & <b>Sons</b>")).toBeVisible();
+  await expect(page.getByText("your gym homepage for Rao & <b>Sons</b>")).toBeVisible();
   await expect(page.getByLabel("Business name")).toHaveValue("Rao & <b>Sons</b>");
   await expect(page.getByLabel("What you need")).toHaveValue("Website");
   await page.reload();
   await expect(page.getByLabel("Business name")).toHaveValue("Rao & <b>Sons</b>");
   await page.getByRole("button", { name: /^Remove/ }).click();
-  await expect(page.getByText("your sample gym homepage")).toHaveCount(0);
+  await expect(page.getByText("your gym homepage")).toHaveCount(0);
 });
 
 test("the longest name fits every sample on a small phone", async ({ page }) => {
@@ -276,7 +281,7 @@ test("the dashboard answers to the keyboard", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("radio", { name: "Month" })).toBeChecked();
   await expect(page.locator(".chart-bar")).toHaveCount(31);
-  await expect(page.locator("#try").getByText("Sample data")).toBeVisible();
+  await expect(page.locator("#try").getByText("Concept dashboard")).toBeVisible();
 });
 
 for (const [path, film, heading, last] of [
@@ -405,7 +410,7 @@ test("each link has a picture that WhatsApp will take", async ({ request }) => {
   for (const path of ["/og/nothing", "/og/nothing.jpg"]) expect((await request.get(path)).status(), path).toBe(404);
 });
 
-test("search engines get a map of every page, but no invitation before launch", async ({ request }) => {
+test("search engines get a map of every page, and only the real address invites them", async ({ request }) => {
   const map = await (await request.get("/sitemap.xml")).text();
   const listed = [...map.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => new URL(url!).pathname);
   expect(listed.toSorted()).toEqual(pages.toSorted());
@@ -413,7 +418,9 @@ test("search engines get a map of every page, but no invitation before launch", 
   const summary = await (await request.get("/llms.txt")).text();
   expect(summary).toContain("Standard business website: ₹10,000");
   expect(summary).not.toMatch(/undefined|null|\{price\}/);
-  expect(await (await request.get("/pricing")).text()).toContain('<meta name="robots" content="noindex, nofollow"/>');
+  const pricing = await (await request.get("/pricing")).text();
+  const real = pricing.includes('<link rel="canonical" href="https://infinitywebandapps.in/pricing"/>');
+  expect(pricing.includes('<meta name="robots" content="noindex, nofollow"/>')).toBe(!real);
   for (const icon of ["/favicon.ico", "/apple-icon.png", "/icon.svg"]) expect((await request.get(icon)).status(), icon).toBe(200);
 });
 
@@ -451,13 +458,21 @@ test("the menu keeps the call button on one line on a tablet", async ({ page }) 
   expect(button.x + button.width).toBeLessThanOrEqual(768);
 });
 
-test("AI automations: choosing a job shows what is left to do, and says the data is invented", async ({ page }) => {
+test("nothing reads as a placeholder, and WhatsApp is offered on every page", async ({ request }) => {
+  for (const path of pages) {
+    const html = (await (await request.get(path)).text()).replace(/<script[\s\S]*?<\/script>/g, "");
+    expect(html, path).not.toMatch(/\bsample|\binvented|placeholder text|stand-in|demo version|00000|lorem/i);
+    expect(html, path).toContain("https://wa.me/916360471652");
+  }
+});
+
+test("AI automations: choosing a job shows what is left to do, and says these are examples", async ({ page }) => {
   await page.goto("/automations?tier=low");
   await expect(page.getByText("A new line in your expenses")).toBeVisible();
   await page.locator(".pick", { hasText: "The day ends" }).click();
   await expect(page.getByText("Your day, in one message at 8 pm")).toBeVisible();
   await expect(page.getByText("A new line in your expenses")).toHaveCount(0);
-  await expect(page.getByText("Prepared examples with invented data.")).toBeVisible();
+  await expect(page.getByText("Three examples of what we can build.")).toBeVisible();
 });
 
 test("Orbit is hinted at once, on the home page, and nowhere else", async ({ request }) => {

@@ -20,7 +20,7 @@ export async function GET() {
     ],
     [
       "## Pages",
-      link("Business websites", "/websites", "what a site does, with a sample homepage to try"),
+      link("Business websites", "/websites", "what a site does, with a homepage to try with your own name on it"),
       link("Mobile apps", "/apps", "when an app is worth it, and when a website is better"),
       link("Web apps and dashboards", "/web-apps", "one screen in place of the register and the spreadsheet"),
       link("AI automations", "/automations", "everyday jobs that can run by themselves, and which should not"),
@@ -33,7 +33,7 @@ export async function GET() {
     ],
     ["## Contact", `- Email: ${facts.email.value}`, ...(phone ? [`- Phone: ${phone}`] : []), ...(whatsapp ? [`- WhatsApp: ${whatsapp}`] : []), `- Instagram: ${instagramLink}`],
     ["## Questions", ...(faqs.home ?? []).map(({ question, answer }) => `- ${question} ${answer}`)],
-    ["## Please note", "- The businesses in the sample designs (Little Fern Dental, Ironleaf Gym and others) are invented and are not clients."],
+    ["## Please note", "- The businesses in the concept designs (Little Fern Dental, Ironleaf Gym and others) are our own creations, not clients."],
   ];
   return new Response(text.map((part) => (Array.isArray(part) ? part.join("\n") : part)).join("\n\n") + "\n", { headers: { "content-type": "text/plain; charset=utf-8" } });
 }

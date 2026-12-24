@@ -27,7 +27,7 @@ export function Dashboard() {
     <>
       <div className="mb-10 grid gap-x-10 gap-y-4 md:mb-14 md:grid-cols-12 md:items-end">
         <h2 className="display text-[clamp(2.1rem,5.4vw,4.75rem)] md:col-span-7">Now press something</h2>
-        <p className="max-w-[30rem] text-lg md:col-span-5">This is no longer a picture. It is the same dashboard, working in your browser with invented numbers.</p>
+        <p className="max-w-[30rem] text-lg md:col-span-5">This is no longer a picture. It is the same dashboard, working in your browser.</p>
       </div>
 
       <div className="border-y-2 border-ink">
@@ -35,7 +35,7 @@ export function Dashboard() {
           <div>
             <h3 className="text-xl font-bold leading-tight">{clinic}</h3>
             <p className="text-ink-soft">
-              {view === "day" ? `Wednesday ${TODAY} ${month}` : `The whole of ${month}`}. <strong className="font-semibold text-ink">Sample data</strong>
+              {view === "day" ? `Wednesday ${TODAY} ${month}` : `The whole of ${month}`}. Concept dashboard
             </p>
           </div>
           <div className="flex w-full flex-wrap gap-x-6 gap-y-3 md:w-auto">

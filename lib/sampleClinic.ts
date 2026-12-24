@@ -1,6 +1,6 @@
 /**
  * One invented month at an invented clinic, for the dashboard on /web-apps.
- * Always shown with the words "Sample data".
+ * Always shown with the words "Concept dashboard".
  */
 export const treatments = ["Check-up", "Cleaning", "Filling", "Braces"] as const;
 export type Treatment = (typeof treatments)[number];

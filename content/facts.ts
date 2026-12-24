@@ -32,8 +32,8 @@ export const facts = {
   replyTime: yes("Reply time", "within one working day"),
 
   phone: waiting<string>("Phone number", "International format, for example +91XXXXXXXXXX"),
-  whatsapp: waiting<string>("WhatsApp number", "Digits only with country code, for example 91XXXXXXXXXX"),
-  domain: waiting<string>("Domain name"),
+  whatsapp: yes("WhatsApp number", "916360471652"),
+  domain: yes("Domain name", "infinitywebandapps.in"),
   orbitUrl: waiting<string>("Address of the Orbit website", "For the one footer link"),
   websiteIncludes: waiting<string[]>("What ₹10,000 includes", "Proposed list from the brief, needs your approval", [
     "Design made for your business",

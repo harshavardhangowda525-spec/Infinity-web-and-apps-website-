@@ -77,7 +77,7 @@ export function Compare() {
                 aria-valuetext={`${100 - Math.round(value)}% website, ${Math.round(value)}% map listing`}
               />
             </div>
-            <p className="mx-auto mt-5 w-full max-w-[22rem] text-sm text-ink-soft">Sample design. This clinic is invented.</p>
+            <p className="mx-auto mt-5 w-full max-w-[22rem] text-sm text-ink-soft">Concept design</p>
           </div>
         </div>
       </div>
@@ -102,7 +102,7 @@ function MapListing() {
       <div className="px-5 pb-7 pt-5">
         <p className="text-xl font-semibold leading-tight">Little Fern Dental</p>
         <p className="mt-1 text-sm text-[#5b6165]">Dental clinic</p>
-        <p className="mt-4 border-t border-[#c9cdc8] pt-4 text-base">Phone: 00000 00000</p>
+        <p className="mt-4 border-t border-[#c9cdc8] pt-4 text-base">A phone number</p>
         <p className="mt-1 text-base text-[#5b6165]">No website</p>
       </div>
     </div>

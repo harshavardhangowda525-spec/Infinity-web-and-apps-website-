@@ -46,8 +46,8 @@ export const builtProjects: BuiltProject[] = [
     page: page("muscle-house", "Muscle House Gym", [1600, 1600, 1600, 1600, 1600, 1600, 1600, 1490]),
     phone: phone("muscle-house", "Muscle House Gym", [2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 1498]),
     more: [
-      { ...picture("muscle-house-kiosk", 800, "The first screen at the entrance: join the gym, enquire, or continue an enquiry"), caption: "The touchscreen at the entrance. Demo version." },
-      { ...picture("muscle-house-plans", 800, "Choosing a membership plan on the touchscreen"), caption: "Choosing a plan, the first of five steps. Sample data." },
+      { ...picture("muscle-house-kiosk", 800, "The first screen at the entrance: join the gym, enquire, or continue an enquiry"), caption: "The touchscreen for the entrance." },
+      { ...picture("muscle-house-plans", 800, "Choosing a membership plan on the touchscreen"), caption: "Choosing a plan, the first of five steps." },
     ],
     permission: true,
   },
@@ -62,7 +62,7 @@ export const builtProjects: BuiltProject[] = [
     url: "",
     page: page("namma-physio", "Namma Physiotherapy Centre", [1600, 1600, 1600, 1600, 506]),
     phone: phone("namma-physio", "Namma Physiotherapy Centre", [2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 453]),
-    more: [{ ...picture("namma-physio-billing", 800, "The billing software: today's collections, appointment requests and revenue by month"), caption: "The billing software. The patients and amounts are sample data." }],
+    more: [{ ...picture("namma-physio-billing", 800, "The billing software: today's collections, appointment requests and revenue by month"), caption: "The billing software. No real patient’s details are shown." }],
     permission: true,
   },
   {
@@ -88,7 +88,7 @@ export const builtProjects: BuiltProject[] = [
     services: "Website, 3D and motion",
     year: 2026,
     url: "",
-    note: "In progress, and shown here scene by scene. The photographs are stand-ins until the clinic's own are taken.",
+    note: "In progress, and shown here scene by scene. The clinic's own photographs are still to come.",
     page: page("endo-dental", "Endo Dental Clinic", [1600, 1600, 1600, 1600, 800]),
     phone: phone("endo-dental", "Endo Dental Clinic", [2400, 2400, 2400, 2400, 1297]),
     more: [],

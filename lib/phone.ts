@@ -12,6 +12,12 @@ export function internationalDigits(phone: string): string {
   return local.length === 10 ? `91${local}` : digits;
 }
 
+/** "+91 63604 71652" for an Indian mobile; any other number keeps its digits. */
+export function readable(phone: string): string {
+  const digits = internationalDigits(phone);
+  return `+${digits.replace(/^91(\d{5})(\d{5})$/, "91 $1 $2")}`;
+}
+
 export const telLink = (phone: string) => `tel:+${internationalDigits(phone)}`;
 export const waLink = (phone: string, message?: string) =>
   `https://wa.me/${internationalDigits(phone)}${message ? `?text=${encodeURIComponent(message)}` : ""}`;

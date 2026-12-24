@@ -32,7 +32,7 @@ export default async function Industry({ params }: Props) {
         title={title}
         lead={lead}
         picture={<Still name={picture} width={960} height={1440} alt={pictureAlt} priority className="mx-auto h-auto w-[min(17rem,70vw)] lg:h-[74svh] lg:w-auto" />}
-        note="Sample design. This business is invented."
+        note="Concept design"
       />
       <Daylight>
         <div className="grid gap-x-10 gap-y-8 md:grid-cols-12">
@@ -53,7 +53,7 @@ export default async function Industry({ params }: Props) {
             A complete website for <span className="whitespace-nowrap border-b-[0.12em] border-marigold tabular-nums">{websitePrice}</span>
           </p>
           <Link href={`/websites?type=${kind}#try`} className="link">
-            Try a sample with your name on it
+            See one with your name on it
           </Link>
           <Link href="/pricing" className="link">
             See full pricing

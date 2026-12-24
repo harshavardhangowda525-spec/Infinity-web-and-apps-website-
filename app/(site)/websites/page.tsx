@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
     path: "/websites",
     title: "Business websites",
-    description: `A complete business website for ${websitePrice}: fast, made for phones, and easy to call you from. Try a sample homepage with your own name on it.`,
+    description: `A complete business website for ${websitePrice}: fast, made for phones, and easy to call you from. See a homepage with your own name on it.`,
   });
 }
 
@@ -26,7 +26,7 @@ export default function Websites() {
         title="Websites that bring people to your door"
         lead="A fast, good-looking site that shows up on Google, explains what you do and makes it easy to call you."
         picture={<Still name="browser" width={1200} height={900} priority className="mx-auto w-full max-w-[36rem]" />}
-        note="Sample design"
+        note="Concept design"
       />
       <Daylight>
         <Row title="Made for the phone first">

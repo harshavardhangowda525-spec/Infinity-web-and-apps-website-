@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { BookingForm } from "@/components/booking/BookingForm";
-import { ContactAction } from "@/components/ContactAction";
 import { InnerPage, Row } from "@/components/InnerPage";
 import { confirmed, facts } from "@/content/facts";
 import { mailto } from "@/content/site";
+import { waLink } from "@/lib/phone";
 import { freeSlots, weeklyHours } from "@/lib/server/bookings";
 import { publicContent } from "@/lib/server/content";
 import { backendOn } from "@/lib/server/env";
@@ -17,7 +17,8 @@ export const metadata: Metadata = pageMetadata({
   description: "Pick a day and time that suits you, and we will call you. It takes about 20 minutes.",
 });
 
-const request = mailto("Please call me", "Name:\nPhone or WhatsApp number:\nBusiness:\nGood days and times to call:\n");
+const details = "Name:\nPhone or WhatsApp number:\nBusiness:\nGood days and times to call:\n";
+const byEmail = mailto("Please call me", details);
 
 /** Free times, or null while there is no calendar to offer: no database, no hours saved yet, or no answer. */
 async function calendar() {
@@ -68,10 +69,14 @@ export default async function Book() {
       }
       actions={
         <>
-          <a href={request} className="button">
+          {whatsapp && (
+            <a href={waLink(whatsapp, `Please call me.\n\n${details}`)} className="button">
+              Ask for a call on WhatsApp
+            </a>
+          )}
+          <a href={byEmail} className={whatsapp ? "button button-quiet" : "button"}>
             Ask for a call by email
           </a>
-          {whatsapp && <ContactAction className="button button-quiet" />}
         </>
       }
     >

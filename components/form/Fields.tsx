@@ -26,7 +26,7 @@ export function EnquiryFields({ state, email = false }: { state: EnquiryFormStat
       {design && (
         <div className="flex items-center justify-between gap-4 border-y-2 border-marigold py-2 sm:col-span-2">
           <p className="min-w-0 break-words leading-snug">
-            Goes with this: your sample {kinds[design.kind].toLowerCase()} homepage{design.business && ` for ${design.business}`}
+            Goes with this: your {kinds[design.kind].toLowerCase()} homepage{design.business && ` for ${design.business}`}
           </p>
           <button type="button" className="link shrink-0" onClick={() => keepDesign(null)}>
             Remove
