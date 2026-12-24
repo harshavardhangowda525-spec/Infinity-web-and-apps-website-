@@ -1146,86 +1146,91 @@ html[data-motion="reduced"] *::after {
   scroll-behavior: auto !important;
 }
 
-/* A client's site in a browser window. The page inside travels as the visitor scrolls:
-   the browser does this by itself, so there is no script and nothing to stutter. */
+/* A client's site in a window that scrolls by itself. */
+.site-view {
+  position: relative;
+}
 .site-window {
   overflow: clip;
   border: 6px solid var(--color-graphite);
   outline: 2px solid var(--color-marigold);
 }
-.site-travel {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  overflow: clip;
-  container-type: size;
+.site-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0.6rem 0.65rem;
+  background: var(--color-graphite);
+  color: var(--color-bone);
+  font-size: 0.9375rem;
+  line-height: 1.4;
 }
-.site-page {
-  position: absolute;
-  inset: 0 0 auto;
+.site-scroll {
+  overflow: hidden auto;
+  background: var(--color-graphite);
+  scrollbar-color: var(--color-marigold) var(--color-graphite);
+  scrollbar-width: thin;
+}
+.site-scroll:focus-visible {
+  outline: 3px solid var(--color-marigold);
+  outline-offset: -3px;
+}
+.site-scroll img {
+  display: block;
   width: 100%;
   height: auto;
 }
+.site-computer,
 .site-phone {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 24%;
-  overflow: clip;
-  border: 4px solid var(--color-graphite);
-  border-radius: 1.1rem;
-  outline: 2px solid var(--color-marigold);
+  display: none;
 }
-.work-stage {
+/* Room is left at both sides, where a thumb moves the page instead. */
+.site-view:has(.site-handheld) {
+  max-width: 20rem;
+  margin-inline: auto;
+}
+.site-handheld {
+  height: min(33rem, 64svh);
+}
+.work-item {
   display: grid;
   align-items: center;
   gap: 2.5rem;
   padding-block: 4rem;
 }
 @media (min-width: 48rem) {
-  .site-travel {
+  .site-view:has(.site-computer) {
+    max-width: none;
+    padding: 0 0 7% 4%;
+  }
+  .site-handheld {
+    display: none;
+  }
+  .site-computer {
+    display: block;
     aspect-ratio: 8 / 5;
+    max-height: 74svh;
+    width: 100%;
   }
   .site-phone {
-    right: auto;
+    display: block;
+    position: absolute;
     left: 0;
-    width: 17%;
+    bottom: 0;
+    width: 19%;
+    aspect-ratio: 390 / 800;
+    overflow: clip;
+    border: 4px solid var(--color-graphite);
+    border-radius: 1.1rem;
+    outline: 2px solid var(--color-marigold);
+  }
+  .site-phone .site-scroll {
+    scrollbar-width: none;
   }
 }
 @media (min-width: 64rem) {
-  .work-stage {
+  .work-item {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    min-height: 100svh;
-    padding-block: 5.5rem 2rem;
-  }
-}
-@keyframes site-travel {
-  to {
-    transform: translateY(calc(100cqh - 100%));
-  }
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    html[data-tier]:not([data-tier="still"]) .site-page {
-      animation: site-travel linear both;
-      animation-timeline: --window;
-      animation-range: cover 25% cover 85%;
-    }
-    html[data-tier]:not([data-tier="still"]) .site-window {
-      view-timeline: --window block 0px;
-    }
-    @media (min-width: 64rem) {
-      html[data-tier]:not([data-tier="still"]) .work-long {
-        height: 230svh;
-        view-timeline: --track block 0px;
-      }
-      html[data-tier]:not([data-tier="still"]) .work-long .work-stage {
-        position: sticky;
-        top: 0;
-      }
-      html[data-tier]:not([data-tier="still"]) .work-long .site-page {
-        animation-timeline: --track;
-        animation-range: contain 4% contain 94%;
-      }
-    }
+    padding-block: 5rem;
   }
 }

@@ -19,7 +19,7 @@ export default async function Work() {
   return (
     <>
       <Trail to={[["Work", "/work"]]} />
-      <Opening title="Work" lead="Real websites and software, for real businesses in Bengaluru. Scroll, and each one scrolls with you." />
+      <Opening title="Work" lead="Real websites and software, for real businesses in Bengaluru. Scroll inside a window to go through that website." />
       <section data-ground-section="ink" className="ground-ink pb-16">
         <Projects projects={projects} level="h2" />
       </section>

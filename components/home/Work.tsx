@@ -3,29 +3,27 @@ import { SiteWindow } from "@/components/inner/SiteWindow";
 import type { PublicContent } from "@/lib/content";
 import { publicContent } from "@/lib/server/content";
 
-/** One project at a time: its words stay beside the window while the window travels down the site. */
+/** One project at a time: its words, and its website to scroll through. */
 export function Projects({ projects, level: Heading = "h3" }: { projects: PublicContent["projects"]; level?: "h2" | "h3" }) {
   return projects.map((project) => (
-    <article key={project.slug} className={`work-track ${project.shots && project.shots.page.height > 1000 ? "work-long" : ""}`}>
-      <div className="work-stage shell">
-        <div className="lg:col-span-4">
-          <Heading className="display text-[clamp(1.75rem,3.1vw,3rem)]">{project.client}</Heading>
-          <p className="mt-5 max-w-[34rem] text-lg leading-normal">{project.built}</p>
-          <div className="mt-4 flex flex-wrap gap-x-8">
-            <Link href={`/work/${project.slug}`} className="link" aria-label={`See the project: ${project.client}`}>
-              See the project
-            </Link>
-            {project.url && (
-              <a href={project.url} className="link">
-                Visit the site
-              </a>
-            )}
-          </div>
-          {project.shots?.note && <p className="mt-4 max-w-[30rem] text-sm text-mist">{project.shots.note}</p>}
+    <article key={project.slug} className="work-item shell">
+      <div className="lg:col-span-4">
+        <Heading className="display text-[clamp(1.75rem,3.1vw,3rem)]">{project.client}</Heading>
+        <p className="mt-5 max-w-[34rem] text-lg leading-normal">{project.built}</p>
+        <div className="mt-4 flex flex-wrap gap-x-8">
+          <Link href={`/work/${project.slug}`} className="link" aria-label={`See the project: ${project.client}`}>
+            See the project
+          </Link>
+          {project.url && (
+            <a href={project.url} className="link">
+              Visit the site
+            </a>
+          )}
         </div>
-        <div className="lg:col-span-8">
-          <SiteWindow project={project} />
-        </div>
+        {project.shots?.note && <p className="mt-4 max-w-[30rem] text-sm text-mist">{project.shots.note}</p>}
+      </div>
+      <div className="lg:col-span-8">
+        <SiteWindow project={project} />
       </div>
     </article>
   ));

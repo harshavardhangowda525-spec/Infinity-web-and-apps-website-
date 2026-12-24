@@ -443,34 +443,62 @@ for (const [name, viewport] of [["phone", { width: 390, height: 844 }], ["deskto
   });
 }
 
-test("client work: the window travels down the client's site, and rests for those who want stillness", async ({ page }) => {
+test("client work: the wheel scrolls the website in its window, and the page only once its end is reached", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/?tier=low");
-  const project = page.locator(".work-track").first();
-  const travelled = async (share: number) => {
-    await project.evaluate((el, at) => scrollTo({ top: el.getBoundingClientRect().top + scrollY + (el.clientHeight - innerHeight) * at, behavior: "instant" }), share);
-    await page.waitForTimeout(200);
-    return project.locator(".site-page").evaluate((el) => {
-      const inside = el.getBoundingClientRect();
-      const frame = el.closest(".site-travel")!.getBoundingClientRect();
-      return { above: frame.top - inside.top, below: inside.bottom - frame.bottom };
-    });
-  };
-  expect((await travelled(0)).above).toBeCloseTo(0, 0);
-  expect((await travelled(0.5)).above).toBeGreaterThan(300);
-  expect((await travelled(1)).below).toBeCloseTo(0, 0);
-  await page.goto("/?tier=still");
-  expect((await travelled(0.5)).above).toBeCloseTo(0, 0);
+  await page.goto("/work?tier=medium");
+  const site = page.locator(".site-computer").first();
+  await site.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const inside = () => site.evaluate((el) => el.scrollTop);
+  const outside = () => page.evaluate(() => scrollY);
+  const before = await outside();
+  await site.hover();
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 300);
+  await expect.poll(inside).toBeGreaterThan(1200);
+  expect(await outside()).toBe(before);
+  // The end of the client's website can be reached, and from there the page goes on.
+  await site.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await page.waitForTimeout(400);
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 300);
+  await expect.poll(outside).toBeGreaterThan(before + 200);
+  // By keyboard.
+  await site.evaluate((el) => (el.scrollTop = 0));
+  await site.focus();
+  await page.keyboard.press("PageDown");
+  await expect.poll(inside).toBeGreaterThan(200);
+});
+
+test("client work on a phone: a thumb scrolls the phone version, and there is room beside it for the page", async ({ browser }) => {
+  const page = await (await browser.newContext(phone)).newPage();
+  await page.goto("/work?tier=low");
+  const site = page.locator(".site-handheld").first();
+  await site.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await page.waitForTimeout(400);
+  const box = (await site.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(24);
+  const before = await page.evaluate(() => scrollY);
+  const touch = await page.context().newCDPSession(page);
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2 + 120;
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  for (let i = 1; i <= 15; i++) {
+    await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - i * 20 }] });
+    await page.waitForTimeout(16);
+  }
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect.poll(() => site.evaluate((el) => el.scrollTop)).toBeGreaterThan(200);
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  await expect(page.locator(".site-computer").first()).toBeHidden();
 });
 
 test("every project has a page whose pictures load, and nothing runs off a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/work");
-  const paths = await page.locator(".work-track a[href^='/work/']").evaluateAll((all) => all.map((el) => el.getAttribute("href")!));
+  const paths = await page.locator(".work-item a[href^='/work/']").evaluateAll((all) => all.map((el) => el.getAttribute("href")!));
   expect(paths).toHaveLength(4);
   for (const path of ["/work", ...paths]) {
     await page.goto(path);
-    for (const picture of await page.locator("main img").all()) {
+    for (const picture of await page.locator("main img:visible").all()) {
       await picture.scrollIntoViewIfNeeded();
       await expect.poll(() => picture.evaluate((el: HTMLImageElement) => el.naturalWidth), { message: path }).toBeGreaterThan(0);
     }

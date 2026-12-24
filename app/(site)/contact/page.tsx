@@ -14,7 +14,7 @@ import { Trail } from "@/components/StructuredData";
 export const metadata: Metadata = pageMetadata({
   path: "/contact",
   title: "Contact",
-  description: "Tell us about your business by form, WhatsApp or email. We reply within one working day.",
+  description: "Tell us about your business by form or email, or book a call. We reply within one working day.",
 });
 
 /** The hours saved in the admin. None are shown before that. */

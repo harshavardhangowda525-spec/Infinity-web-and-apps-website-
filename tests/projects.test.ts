@@ -16,8 +16,10 @@ describe("client projects", () => {
   });
 
   it("has every picture in both formats", () => {
-    for (const { page, phone, more } of builtProjects)
-      for (const { src, width } of [page, phone, ...more])
-        for (const name of width > 720 ? [src, `${src}-small`] : [src]) for (const type of ["avif", "webp"]) expect(existsSync(`public${name}.${type}`), name).toBe(true);
+    const names = builtProjects.flatMap(({ page, phone, more }) => [
+      ...[page, phone].flatMap(({ src, heights }) => heights.map((_, i) => `${src}-${i}`)),
+      ...more.flatMap(({ src }) => [src, `${src}-small`]),
+    ]);
+    for (const name of names) for (const type of ["avif", "webp"]) expect(existsSync(`public${name}.${type}`), name).toBe(true);
   });
 });

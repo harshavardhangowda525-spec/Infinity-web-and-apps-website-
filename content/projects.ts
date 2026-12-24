@@ -7,6 +7,8 @@
  * never on the public site. `url` stays empty until the address was opened and
  * found working.
  */
+/** A whole website from top to bottom, cut into pieces so that only what is looked at is fetched. */
+export type Strip = { src: string; width: number; heights: number[]; alt: string };
 export type Picture = { src: string; width: number; height: number; alt: string };
 export type BuiltProject = {
   slug: string;
@@ -20,15 +22,16 @@ export type BuiltProject = {
   url: string;
   /** Said beside the pictures, when something about them needs saying. */
   note?: string;
-  /** The website from top to bottom; the window travels down it. */
-  page: Picture;
-  phone: Picture;
+  /** The website as seen on a computer and on a phone. Visitors scroll it inside its window. */
+  page: Strip;
+  phone: Strip;
   more: (Picture & { caption: string })[];
   permission: boolean;
 };
 
 const picture = (name: string, height: number, alt: string, width = 1280): Picture => ({ src: `/stills/work/${name}`, width, height, alt });
-const phone = (name: string, client: string) => picture(`${name}-phone`, 1039, `The ${client} website on a phone`, 480);
+const page = (name: string, client: string, heights: number[]): Strip => ({ src: `/stills/work/${name}-page`, width: 1280, heights, alt: `The ${client} website on a computer` });
+const phone = (name: string, client: string, heights: number[]): Strip => ({ src: `/stills/work/${name}-phone`, width: 720, heights, alt: `The ${client} website on a phone` });
 
 export const builtProjects: BuiltProject[] = [
   {
@@ -40,8 +43,8 @@ export const builtProjects: BuiltProject[] = [
     services: "Website, member login, front desk touchscreen, staff dashboard",
     year: 2026,
     url: "",
-    page: picture("muscle-house", 4254, "The Muscle House Gym website"),
-    phone: phone("muscle-house", "Muscle House Gym"),
+    page: page("muscle-house", "Muscle House Gym", [1600, 1600, 1600, 1600, 1600, 1600, 1600, 1490]),
+    phone: phone("muscle-house", "Muscle House Gym", [2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 1498]),
     more: [
       { ...picture("muscle-house-kiosk", 800, "The first screen at the entrance: join the gym, enquire, or continue an enquiry"), caption: "The touchscreen at the entrance. Demo version." },
       { ...picture("muscle-house-plans", 800, "Choosing a membership plan on the touchscreen"), caption: "Choosing a plan, the first of five steps. Sample data." },
@@ -57,8 +60,8 @@ export const builtProjects: BuiltProject[] = [
     services: "Website, appointment requests, billing and clinic software",
     year: 2026,
     url: "",
-    page: picture("namma-physio", 3416, "The Namma Physiotherapy Centre website"),
-    phone: phone("namma-physio", "Namma Physiotherapy Centre"),
+    page: page("namma-physio", "Namma Physiotherapy Centre", [1600, 1600, 1600, 1600, 506]),
+    phone: phone("namma-physio", "Namma Physiotherapy Centre", [2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 453]),
     more: [{ ...picture("namma-physio-billing", 800, "The billing software: today's collections, appointment requests and revenue by month"), caption: "The billing software. The patients and amounts are sample data." }],
     permission: true,
   },
@@ -71,8 +74,8 @@ export const builtProjects: BuiltProject[] = [
     services: "Website, booking through WhatsApp",
     year: 2026,
     url: "",
-    page: picture("regain", 3641, "The Regain Physiotherapy & Rehab website"),
-    phone: phone("regain", "Regain Physiotherapy & Rehab"),
+    page: page("regain", "Regain Physiotherapy & Rehab", [1600, 1600, 1600, 1600, 1396]),
+    phone: phone("regain", "Regain Physiotherapy & Rehab", [2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 751]),
     more: [],
     permission: true,
   },
@@ -85,9 +88,9 @@ export const builtProjects: BuiltProject[] = [
     services: "Website, 3D and motion",
     year: 2026,
     url: "",
-    note: "In progress. The photographs are stand-ins until the clinic's own are taken.",
-    page: picture("endo-dental", 800, "The opening of the Endo Dental Clinic website"),
-    phone: phone("endo-dental", "Endo Dental Clinic"),
+    note: "In progress, and shown here scene by scene. The photographs are stand-ins until the clinic's own are taken.",
+    page: page("endo-dental", "Endo Dental Clinic", [1600, 1600, 1600, 1600, 800]),
+    phone: phone("endo-dental", "Endo Dental Clinic", [2400, 2400, 2400, 2400, 1297]),
     more: [],
     permission: true,
   },

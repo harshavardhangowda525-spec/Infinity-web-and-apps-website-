@@ -134,6 +134,6 @@
 
 **Pictures of the real thing.** Every site was started from its repository and photographed. Sections with patients' names in reviews are left out. The software is shown with its built-in sample data, and says so. The Endo Dental pictures say that the photographs are stand-ins.
 
-**The window travels by CSS alone** (`animation-timeline`), so it adds no script. Browsers without it, and visitors who want less motion, see the top of each site.
+**Each website scrolls inside its own window,** from its header to its footer, while the page stays still. At the end the page goes on, so nobody gets stuck. On a computer both the window and the phone in front of it scroll. On a phone only the phone version is shown, because the computer version would be too small to read, with room at both sides to scroll the page. The websites are pictures cut into pieces, so only what is looked at is fetched. Left out: the section of Namma Physiotherapy Centre that names patients.
 
 **The admin adds to this list.** A project saved there with the same address replaces the text here and keeps the pictures.

@@ -278,7 +278,7 @@ test("a project saved in the admin joins the client work, and leaves it when del
   const page = await visitor(browser);
   const work = page.getByRole("banner").getByRole("link", { name: "Work", exact: true });
   await page.goto("/work");
-  await expect(page.locator(".work-track")).toHaveCount(4);
+  await expect(page.locator(".work-item")).toHaveCount(4);
   await owner.goto("/admin/content");
   await owner.getByText("Add a project").tap();
   await owner.locator("#client-new-project").fill("Test project");
@@ -308,7 +308,7 @@ test("a project saved in the admin joins the client work, and leaves it when del
   await expect(owner.locator("summary", { hasText: "Test project" })).toHaveCount(0);
   expect((await page.goto("/work/test-project"))!.status()).toBe(404);
   await page.goto("/work");
-  await expect(page.locator(".work-track")).toHaveCount(4);
+  await expect(page.locator(".work-item")).toHaveCount(4);
 });
 
 test("a day off closes that day for visitors, and no hours at all closes the calendar", async ({ browser }) => {

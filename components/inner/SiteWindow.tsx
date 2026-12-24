@@ -1,24 +1,25 @@
-import type { Picture } from "@/content/projects";
+import type { Picture, Strip } from "@/content/projects";
 import type { PublicContent } from "@/lib/content";
+import { SiteScroller } from "./SiteScroller";
 
-function Shot({ picture, className = "", first = false }: { picture: Picture; className?: string; first?: boolean }) {
-  const { src, width, height, alt } = picture;
-  // Wide pictures also come in a small size for phones.
-  const sizes = width > 720 ? "(min-width: 64rem) 66vw, 88vw" : undefined;
-  const set = (type: string) => (sizes ? `${src}-small.${type} 720w, ${src}.${type} ${width}w` : `${src}.${type}`);
+/** A client's website that scrolls inside its own frame. The page stays still until the end is reached. */
+function Scroller({ strip, first, className }: { strip: Strip; first: boolean; className: string }) {
+  const { src, width, heights, alt } = strip;
   return (
-    <picture>
-      <source srcSet={set("avif")} sizes={sizes} type="image/avif" />
-      { }
-      <img src={`${src}.webp`} srcSet={sizes && set("webp")} sizes={sizes} alt={alt} width={width} height={height} loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} decoding="async" className={className} />
-    </picture>
+    <SiteScroller label={`${alt}. Scroll to see all of it.`} className={className}>
+      {heights.map((height, i) => (
+        <picture key={i}>
+          <source srcSet={`${src}-${i}.avif`} type="image/avif" />
+          <img src={`${src}-${i}.webp`} alt={i ? "" : alt} width={width} height={height} loading={first && !i ? "eager" : "lazy"} fetchPriority={first && !i ? "high" : undefined} decoding="async" />
+        </picture>
+      ))}
+    </SiteScroller>
   );
 }
 
 /**
- * A client's website in a browser window, with the phone version in front.
- * The window travels down the page as the visitor scrolls; where the browser
- * cannot do that, or motion is reduced, it shows the top of the page.
+ * On a computer: the website in a window, with its phone version in front.
+ * On a phone: the phone version, large enough to read.
  * `first` is for the window a visitor sees on opening: it is fetched at once.
  */
 export function SiteWindow({ project, first = false }: { project: PublicContent["projects"][number]; first?: boolean }) {
@@ -31,16 +32,31 @@ export function SiteWindow({ project, first = false }: { project: PublicContent[
       </div>
     ) : null;
   return (
-    <div className="relative pb-[9%] pr-[4%] md:pl-[4%] md:pr-0">
+    <div className="site-view">
       <div className="site-window">
-        <div className={`site-travel ${shots.page.height > 1000 ? "" : "aspect-[8/5]!"}`}>
-          <Shot picture={shots.page} className="site-page" first={first} />
-        </div>
+        <p className="site-bar">
+          <span className="truncate font-semibold">{client}</span>
+          <span className="shrink-0">Scroll inside</span>
+        </p>
+        <Scroller strip={shots.page} first={first} className="site-computer" />
+        <Scroller strip={shots.phone} first={first} className="site-handheld" />
       </div>
       <div className="site-phone">
-        <Shot picture={shots.phone} className="block h-auto w-full" />
+        <Scroller strip={shots.phone} first={false} className="h-full" />
       </div>
     </div>
+  );
+}
+
+function Still({ picture }: { picture: Picture }) {
+  const { src, width, height, alt } = picture;
+  const sizes = "(min-width: 64rem) 50vw, 88vw";
+  const set = (type: string) => `${src}-small.${type} 720w, ${src}.${type} ${width}w`;
+  return (
+    <picture>
+      <source srcSet={set("avif")} sizes={sizes} type="image/avif" />
+      <img src={`${src}.webp`} srcSet={set("webp")} sizes={sizes} alt={alt} width={width} height={height} loading="lazy" decoding="async" className="block h-auto w-full" />
+    </picture>
   );
 }
 
@@ -52,7 +68,7 @@ export function MorePictures({ project }: { project: PublicContent["projects"][n
       {project.shots.more.map((picture) => (
         <li key={picture.src}>
           <div className="site-window">
-            <Shot picture={picture} className="block h-auto w-full" />
+            <Still picture={picture} />
           </div>
           <p className="mt-3 text-ink-soft">{picture.caption}</p>
         </li>
