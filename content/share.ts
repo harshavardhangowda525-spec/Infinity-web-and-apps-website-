@@ -22,7 +22,7 @@ export const shareCards: Record<string, ShareCard> = {
   about: card("You talk to the person who builds it", "Harshavardhan Gowda, Bengaluru", "loop"),
   contact: card("Tell us about your business", "We reply within one working day", "loop"),
   book: card("Book a call", "20 minutes, when it suits you", "loop"),
-  work: card("Our work", "Real projects, shown with permission", "knot"),
+  work: card("Our work", "Websites and software for real businesses", "knot"),
   privacy: card("Your details, and what we do with them", "Privacy", "knot"),
   terms: card("Terms, in plain words", "Terms", "knot"),
   ...Object.fromEntries(industries.map(({ slug, title, picture }) => [`for-${slug}`, card(title, "Complete, for {price}", picture, true)])),

@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { homeFaqs } from "@/content/faqs";
 import { confirmed, facts } from "@/content/facts";
+import { projectsToShow } from "@/content/projects";
 import { db } from "@/db";
 import { faqs, projects, settings, testimonials } from "@/db/schema";
 import { rupees, type PublicContent } from "@/lib/content";
@@ -23,7 +24,7 @@ function builtIn(): PublicContent & { allFaqs: Faq[] } {
     websitePrice: facts.websitePrice.value,
     otherPrices: confirmed(facts.otherPrices),
     websiteIncludes: confirmed(facts.websiteIncludes),
-    projects: (confirmed(facts.projects) ?? []).map((p, i) => ({ slug: `project-${i}`, client: p.client, built: p.built, url: p.url, film: p.film ?? "", title: "", body: "", services: "", year: null })),
+    projects: projectsToShow().map(({ page, phone, more, note, ...project }) => ({ ...project, film: "", shots: { page, phone, more, note } })),
     testimonials: [],
     faqs: {},
     allFaqs: homeFaqs.map((faq) => ({ ...faq, page: "home" })),
@@ -37,6 +38,12 @@ function finish({ allFaqs, ...content }: PublicContent & { allFaqs: Faq[] }): Pu
     (byPage[page] ??= []).push({ question, answer: answer.replaceAll("{price}", content.websitePrice) });
   }
   return { ...content, faqs: byPage };
+}
+
+/** Projects from the admin come first; one with the same address replaces the built-in one but keeps its pictures. */
+function withSaved(saved: PublicContent["projects"], base: PublicContent["projects"]): PublicContent["projects"] {
+  const taken = new Set(saved.map(({ slug }) => slug));
+  return [...saved.map((project) => ({ ...project, shots: project.film ? undefined : base.find(({ slug }) => slug === project.slug)?.shots })), ...base.filter(({ slug }) => !taken.has(slug))];
 }
 
 async function read(): Promise<PublicContent> {
@@ -55,9 +62,10 @@ async function read(): Promise<PublicContent> {
     websitePrice: values.websitePrice ? rupees(values.websitePrice) : base.websitePrice,
     otherPrices: values.otherPrices || base.otherPrices,
     websiteIncludes: values.websiteIncludes?.length ? values.websiteIncludes : base.websiteIncludes,
-    projects: shownProjects.length
-      ? shownProjects.map((p) => ({ slug: p.slug, client: p.clientName, built: p.summary, url: p.liveUrl, film: p.cover, title: p.title, body: p.body, services: p.services, year: p.year }))
-      : base.projects,
+    projects: withSaved(
+      shownProjects.map((p) => ({ slug: p.slug, client: p.clientName, built: p.summary, url: p.liveUrl, film: p.cover, title: p.title, body: p.body, services: p.services, year: p.year })),
+      base.projects,
+    ),
     testimonials: shownTestimonials.map(({ quote, person, business }) => ({ quote, person, business })),
     allFaqs,
   });

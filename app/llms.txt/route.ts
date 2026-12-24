@@ -24,7 +24,7 @@ export async function GET() {
       link("Mobile apps", "/apps", "when an app is worth it, and when a website is better"),
       link("Web apps and dashboards", "/web-apps", "one screen in place of the register and the spreadsheet"),
       link("Pricing", "/pricing", "the price, what changes it and what comes after launch"),
-      ...(projects.length ? [link("Work", "/work", "real projects, shown with permission")] : []),
+      ...(projects.length ? [link("Work", "/work", "websites and software built for clients")] : []),
       link("About", "/about", "who builds it and how"),
       link("Book a call", "/book", "about 20 minutes"),
       link("Contact", "/contact", `answers ${facts.replyTime.value}`),

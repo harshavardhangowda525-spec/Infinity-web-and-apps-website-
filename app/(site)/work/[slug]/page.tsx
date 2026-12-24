@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Closing, Daylight, Opening } from "@/components/InnerPage";
+import { MorePictures, SiteWindow } from "@/components/inner/SiteWindow";
 import { publicContent } from "@/lib/server/content";
 import { pageMetadata } from "@/lib/seo";
 import { Trail } from "@/components/StructuredData";
@@ -21,7 +22,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function Project(props: Props) {
   const project = await find(props);
   if (!project) notFound();
-  const { client, title, built, body, services, year, url, film } = project;
+  const { client, title, built, body, services, year, url, shots } = project;
   const details = [
     ["Client", client],
     ["What we did", services],
@@ -47,10 +48,10 @@ export default async function Project(props: Props) {
         }
       />
       <Daylight>
-        {film && (
-          // eslint-disable-next-line @next/next/no-img-element -- supplied at its final size
-          <img src={film} alt={`The ${client} website`} width={1600} height={1000} className="mb-14 w-full border-[6px] border-graphite md:mb-24" />
-        )}
+        <div className="mb-14 md:mb-24">
+          <SiteWindow project={project} first />
+          {shots?.note && <p className="mt-4 text-ink-soft">{shots.note}</p>}
+        </div>
         <div className="grid gap-x-10 gap-y-10 md:grid-cols-12">
           <dl className="md:col-span-4">
             {details.map(([name, value]) => (
@@ -70,6 +71,7 @@ export default async function Project(props: Props) {
             </div>
           )}
         </div>
+        <MorePictures project={project} />
       </Daylight>
       <Closing title="Tell us about yours" />
     </>

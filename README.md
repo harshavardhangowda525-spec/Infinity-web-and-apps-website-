@@ -64,6 +64,8 @@ Then sign in at `/admin`. Once a database address is set, the server answers eve
 
 With the database on, contact details, prices, questions, projects and testimonials are edited under Content in the admin, and what is saved there wins. Otherwise open `content/facts.ts`, fill in `value` and set `confirmed: true`. For example, confirming `whatsapp` turns every "Email us" button into "Message on WhatsApp". Unconfirmed facts never reach visitors; in development their place is outlined in red.
 
+Client work is in `content/projects.ts`. A project reaches the public site once its client agreed and `permission` is `true`; until then it shows on previews only.
+
 ## Go live
 
 1. **Facts.** Fill in what `npm run facts` lists. The legal pages need the registered name and address; have them read by someone who knows the law.

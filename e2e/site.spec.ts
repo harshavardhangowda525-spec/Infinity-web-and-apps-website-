@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
+import { preview } from "./addresses";
 
 const pages = ["/", "/websites", "/apps", "/web-apps", "/pricing", "/about", "/contact", "/book", "/for/dental-clinics", "/for/physiotherapy", "/for/gyms", "/for/salons", "/privacy", "/terms"];
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
@@ -439,3 +440,40 @@ for (const [name, viewport] of [["phone", { width: 390, height: 844 }], ["deskto
     }
   });
 }
+
+test("client work: the window travels down the client's site, and rests for those who want stillness", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${preview}/?tier=low`);
+  const project = page.locator(".work-track").first();
+  const travelled = async (share: number) => {
+    await project.evaluate((el, at) => scrollTo({ top: el.getBoundingClientRect().top + scrollY + (el.clientHeight - innerHeight) * at, behavior: "instant" }), share);
+    await page.waitForTimeout(200);
+    return project.locator(".site-page").evaluate((el) => {
+      const inside = el.getBoundingClientRect();
+      const frame = el.closest(".site-travel")!.getBoundingClientRect();
+      return { above: frame.top - inside.top, below: inside.bottom - frame.bottom };
+    });
+  };
+  expect((await travelled(0)).above).toBeCloseTo(0, 0);
+  expect((await travelled(0.5)).above).toBeGreaterThan(300);
+  expect((await travelled(1)).below).toBeCloseTo(0, 0);
+  await page.goto(`${preview}/?tier=still`);
+  expect((await travelled(0.5)).above).toBeCloseTo(0, 0);
+});
+
+test("every project has a page whose pictures load, and nothing runs off a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(`${preview}/work`);
+  const paths = await page.locator(".work-track a[href^='/work/']").evaluateAll((all) => all.map((el) => el.getAttribute("href")!));
+  expect(paths).toHaveLength(4);
+  for (const path of ["/work", ...paths]) {
+    await page.goto(preview + path);
+    for (const picture of await page.locator("main img").all()) {
+      await picture.scrollIntoViewIfNeeded();
+      await expect.poll(() => picture.evaluate((el: HTMLImageElement) => el.naturalWidth), { message: path }).toBeGreaterThan(0);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map(({ id, nodes }) => `${path} ${id} ${nodes[0]?.html}`)).toEqual([]);
+  }
+});

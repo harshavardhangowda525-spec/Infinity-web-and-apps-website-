@@ -125,3 +125,15 @@
 **Pictures go where the movement is.** The 144 pictures are spread by how far the phone moves, not evenly over the scroll, so two neighbours are never more than 6 degrees apart. The scroll itself is about a fifth shorter.
 
 **The player blends and forgets.** All films now mix two neighbouring pictures instead of jumping from one to the next, and only the pictures around the visitor are kept unpacked. A whole film unpacked took 265 MB on a phone and 690 MB on a laptop.
+
+## Client work
+
+**Four projects, taken from their own repositories:** Muscle House Gym, Namma Physiotherapy Centre, Regain Physiotherapy & Rehab and Endo Dental Clinic. Repositories that call themselves demos or proposals are not shown as clients, nor are those where nothing says the business ordered the work.
+
+**Permission decides what the public sees.** Each project in `content/projects.ts` has `permission`. While it is `false` the project appears in development and on Vercel previews only. Links stay out until the address was opened and found working.
+
+**Pictures of the real thing.** Every site was started from its repository and photographed. Sections with patients' names in reviews are left out. The software is shown with its built-in sample data, and says so. The Endo Dental pictures say that the photographs are stand-ins.
+
+**The window travels by CSS alone** (`animation-timeline`), so it adds no script. Browsers without it, and visitors who want less motion, see the top of each site.
+
+**The admin adds to this list.** A project saved there with the same address replaces the text here and keeps the pictures.
