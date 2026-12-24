@@ -276,19 +276,19 @@ test("the dashboard answers to the keyboard", async ({ page }) => {
   await expect(page.locator("#try").getByText("Sample data")).toBeVisible();
 });
 
-for (const [path, film, heading] of [
-  ["/apps", "apps", "Ordering"],
-  ["/web-apps", "web-apps", "Now one"],
+for (const [path, film, heading, last] of [
+  ["/apps", "apps", "Ordering", 143],
+  ["/web-apps", "web-apps", "Now one", 119],
 ] as const) {
   test(`${path} opens on its film, and on a still when motion is reduced`, async ({ page, browser }) => {
     const asked: string[] = [];
     page.on("request", (request) => request.url().includes("/films/") && asked.push(request.url()));
     await page.goto(`${path}?tier=low`);
-    await expect.poll(() => asked.length).toBe(1);
+    await expect.poll(() => asked.length).toBeGreaterThan(0);
     expect(asked[0]).toContain(`/films/${film}/desktop/000`);
     await expect(page.locator("h1")).toBeVisible();
     await toFilm(page, 1);
-    await expect.poll(async () => Number(await page.locator(".film-canvas").getAttribute("data-frame"))).toBe(119);
+    await expect.poll(async () => Number(await page.locator(".film-canvas").getAttribute("data-frame"))).toBe(last);
     await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
 
     const calm = await (await browser.newContext({ reducedMotion: "reduce" })).newPage();
@@ -301,6 +301,41 @@ for (const [path, film, heading] of [
     expect(frames).toEqual([]);
   });
 }
+
+test("the phone on /apps is always seen whole: clear of the header, the words and the buttons", async ({ page }) => {
+  for (const [width, height] of [[360, 560], [390, 664], [390, 844], [820, 1180], [844, 390], [1366, 650], [1440, 900]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/apps?tier=low");
+    await expect(page.locator(".film-canvas")).toHaveAttribute("data-frame", /\d/);
+    for (const progress of [0, 0.3, 0.55, 0.9]) {
+      await toFilm(page, progress);
+      await expect.poll(() => page.locator(".film-caption").evaluateAll((all) => all.filter((el) => getComputedStyle(el).opacity === "1").length)).toBe(1);
+      await page.waitForTimeout(400);
+      const room = await page.evaluate(() => {
+        const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        const film = box(".film-canvas");
+        const words = [...document.querySelectorAll(".film-caption > div:not(.still-only)")]
+          .filter((el) => getComputedStyle(el.parentElement!).opacity === "1")
+          .map((el) => el.getBoundingClientRect());
+        const wide = innerWidth > innerHeight;
+        const bar = getComputedStyle(document.querySelector(".thumb-bar")!).display === "none" ? innerHeight : box(".thumb-bar").top;
+        return {
+          top: film.top - box(".site-header").height,
+          bottom: innerHeight - film.bottom,
+          words: wide ? film.left - Math.max(...words.map((w) => w.right)) : Math.min(...words.map((w) => w.top)) - film.bottom,
+          last: bar - Math.max(...words.map((w) => w.bottom)),
+          height: film.height,
+        };
+      });
+      const where = `${width}×${height} at ${progress}`;
+      expect(room.top, where).toBeGreaterThanOrEqual(-1);
+      expect(room.bottom, where).toBeGreaterThanOrEqual(0);
+      expect(room.words, where).toBeGreaterThanOrEqual(0);
+      expect(room.last, where).toBeGreaterThanOrEqual(0);
+      expect(room.height, where).toBeGreaterThan(200);
+    }
+  }
+});
 
 test("no words lie on top of other words, at tablet and small laptop widths", async ({ page }) => {
   for (const width of [768, 820, 1024, 1180]) {

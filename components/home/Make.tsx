@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ScrollFilm } from "@/components/film/ScrollFilm";
+import { FILM_FRAMES, filmFrame } from "@/lib/films";
 import { BEATS, journey } from "@/lib/journey";
 import { useTier } from "@/lib/tierStore";
 
@@ -29,8 +30,7 @@ const beats = [
   },
 ] as const;
 
-const frame = (i: number, variant: string) => `/films/make/${variant}/${String(i).padStart(3, "0")}`;
-const frameCount = { desktop: 120, phone: 72 };
+const frame = filmFrame("make");
 const focal = { desktop: [0.7, 0.5], phone: [0.5, 0.3] } as { desktop: [number, number]; phone: [number, number] };
 
 /** Scene 2. Live on the High tier, a film on Medium and Low, three composed stills on Still. */
@@ -47,7 +47,7 @@ export function Make() {
         <ScrollFilm
           id="make-stage"
           src={frame}
-          frameCount={frameCount}
+          frameCount={FILM_FRAMES.make}
           focal={focal}
           length={3}
           mode={tier === "high" ? "live" : tier === "medium" || tier === "low" ? "film" : "still"}

@@ -28,7 +28,7 @@ export function DeskFilm() {
   const mode = useFilmMode();
   return (
     <section data-ground-section="ink" className="ground-ink">
-      <ScrollFilm id="desk-stage" opening src={frame} frameCount={FILM_FRAMES} focal={focal} length={3} mode={mode}>
+      <ScrollFilm id="desk-stage" opening src={frame} frameCount={FILM_FRAMES["web-apps"]} focal={focal} length={3} mode={mode}>
         <div className="film-captions shell">
           {beats.map(({ title, text }, i) => {
             const Title = i === 0 ? "h1" : "h2";

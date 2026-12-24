@@ -3,24 +3,23 @@
 import Link from "next/link";
 import { ScrollFilm } from "@/components/film/ScrollFilm";
 import { Still } from "@/components/Still";
-import { APPS, FILM_FRAMES, filmFrame } from "@/lib/films";
+import { APPS, appsPace, FILM_FRAMES, filmFrame } from "@/lib/films";
 import { useFilmMode } from "@/lib/tierStore";
 
 const flows = [
-  ["Booking", "Choose the service, tap a time, done. The salon's book fills itself, and nobody had to answer the phone with scissors in their hand."],
-  ["Membership", "Days left, the next class, a code for the door. Members stop asking the front desk, and renewals stop being forgotten."],
-  ["Ordering", "Last week's basket is this week's basket. One tap to order, and the street it is on right now instead of a call to ask."],
+  ["Booking", "Choose the service, tap a time, done. The salon's book fills itself."],
+  ["Membership", "Days left, the next class, a code for the door. Nobody has to ask the front desk."],
+  ["Ordering", "Last week's basket in one tap, and a map in place of a call to ask where it is."],
 ] as const;
 
 const frame = filmFrame("apps");
-const focal = { desktop: [0.71, 0.5], phone: [0.5, 0.34] } as { desktop: [number, number]; phone: [number, number] };
 
-/** The opening of /apps: the phone turns with the scroll through three small flows. */
+/** The opening of /apps: the whole phone, always in view, turns with the scroll through three small flows. */
 export function AppsFilm() {
   const mode = useFilmMode();
   return (
     <section data-ground-section="ink" className="ground-ink">
-      <ScrollFilm id="apps-stage" opening src={frame} frameCount={FILM_FRAMES} focal={focal} length={3.2} mode={mode}>
+      <ScrollFilm id="apps-stage" opening src={frame} frameCount={FILM_FRAMES.apps} fit="contain" pace={appsPace} length={2.6} mode={mode}>
         <div className="film-captions shell">
           <article data-from={APPS.captions[0][0]} data-to={APPS.captions[0][1]} className="film-caption">
             <div className="still-only">

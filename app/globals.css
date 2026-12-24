@@ -494,6 +494,73 @@ html[data-tier="high"] .film-stage {
   z-index: 10;
 }
 
+/* A film that is always seen whole: header, picture and words each have their own room. */
+html[data-tier]:not([data-tier="still"]) .film-whole .film-stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-top: 4.5rem; /* the header */
+}
+.film-whole .film-canvas {
+  position: static;
+  grid-area: 1 / 1;
+  min-height: 0;
+  object-fit: contain;
+}
+html[data-tier]:not([data-tier="still"]) .film-whole .film-captions {
+  display: grid;
+  grid-area: 2 / 1;
+  height: auto;
+  padding-block: 0.75rem 6rem; /* the buttons at the bottom */
+}
+html[data-tier]:not([data-tier="still"]) .film-whole .film-caption {
+  position: static;
+  grid-area: 1 / 1;
+}
+@media (min-width: 48rem) {
+  html[data-tier]:not([data-tier="still"]) .film-whole .film-stage {
+    padding-top: 5.5rem;
+  }
+  html[data-tier]:not([data-tier="still"]) .film-whole .film-captions {
+    padding-bottom: 3rem;
+  }
+}
+@media (max-height: 38rem) and (max-aspect-ratio: 1/1) {
+  .film-whole .film-caption p {
+    margin-top: 0.4rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  html[data-tier]:not([data-tier="still"]) .film-whole .film-stage {
+    grid-template: minmax(0, 1fr) / 45% minmax(0, 1fr);
+    padding-bottom: 1.25rem;
+  }
+  .film-whole .film-canvas {
+    grid-area: 1 / 2;
+  }
+  html[data-tier]:not([data-tier="still"]) .film-whole .film-captions {
+    grid-area: 1 / 1 / 2 / 3;
+    align-items: center;
+    padding-block: 0;
+  }
+}
+
+/* A phone held sideways. */
+@media (max-height: 30rem) and (min-aspect-ratio: 1/1) {
+  .film-whole .film-caption :is(h1, h2) {
+    font-size: 1.75rem;
+  }
+  .film-whole .film-caption p {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .film-whole .film-caption .button {
+    min-height: 2.75rem;
+  }
+}
+
 /* Without motion the three beats are simply three rows, each with its picture. */
 html[data-tier="still"] .film,
 html:not([data-tier]) .film,

@@ -119,6 +119,8 @@ Production build on a cloud machine without a graphics card. All 14 public pages
 | JavaScript in the first load | 180 KB | 147 to 156 KB. The three pages with a film fetch 53 to 61 KB more, once readable |
 | Share pictures | small enough for WhatsApp | under 60 KB each |
 
+**Films, after they were rebuilt:** pictures drawn per second during a steady scroll on an emulated phone, processor slowed 4×, no graphics card. `/apps` 23 → 57, `/web-apps` 24 → 49, home page 21 → 37. A real phone draws them with its graphics chip.
+
 axe finds no accessibility fault on any page, on a phone or a desktop. It cannot judge everything: nobody has yet used the site with a screen reader.
 
 **Not measured yet:** the frame rate of the live 3D, which needs a real graphics card; a real phone on mobile data; and the link inside WhatsApp, which needs a public address.

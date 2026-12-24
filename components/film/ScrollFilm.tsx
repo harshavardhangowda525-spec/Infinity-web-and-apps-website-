@@ -10,6 +10,13 @@ export type ScrollFilmProps = {
   frameCount: Record<FilmVariant, number>;
   /** The point that must stay in view when the frame is cropped, 0..1 from the top left. */
   focal?: Record<FilmVariant, [number, number]>;
+  /**
+   * cover: the picture fills the window behind the captions. contain: all of it
+   * is always visible, in the room that the header and the captions leave.
+   */
+  fit?: "cover" | "contain";
+  /** Turns scroll, 0..1, into the place in the film, 0..1. Even by default. */
+  pace?: (progress: number) => number;
   /** Scrub length, in viewport heights. */
   length: number;
   /** The page begins with this film: its first frame is fetched at once and it starts with the first scroll. */
@@ -34,12 +41,12 @@ export type ScrollFilmProps = {
 };
 
 /** A film the visitor plays by scrolling. Frames are drawn to a canvas; no video is ever seeked. */
-export function ScrollFilm({ src, frameCount, focal, length, poster, alt, mode = "film", id, opening = false, onProgress, children }: ScrollFilmProps) {
+export function ScrollFilm({ src, frameCount, focal, fit = "cover", pace, length, poster, alt, mode = "film", id, opening = false, onProgress, children }: ScrollFilmProps) {
   const wrapper = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const latest = useRef({ src, frameCount, focal, onProgress, opening });
+  const latest = useRef({ src, frameCount, focal, fit, pace, onProgress, opening });
   useEffect(() => {
-    latest.current = { src, frameCount, focal, onProgress, opening };
+    latest.current = { src, frameCount, focal, fit, pace, onProgress, opening };
   });
 
   useEffect(() => {
@@ -58,7 +65,7 @@ export function ScrollFilm({ src, frameCount, focal, length, poster, alt, mode =
   }, [mode]);
 
   return (
-    <div ref={wrapper} className="film" style={{ "--film-length": length } as React.CSSProperties}>
+    <div ref={wrapper} className={fit === "contain" ? "film film-whole" : "film"} style={{ "--film-length": length } as React.CSSProperties}>
       <div id={id} className="film-stage">
         {mode === "film" && (
           <canvas

@@ -1,14 +1,37 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { coverRect, loadOrder, nearestFrame } from "@/lib/filmFrames";
+import { coverRect, nearestFrame, nextToLoad } from "@/lib/filmFrames";
+import { appsPace, appsPose, FILM_FRAMES, scrollAt } from "@/lib/films";
+
+const loadAll = (count: number, at: number) => {
+  const order: number[] = [];
+  for (let i = nextToLoad(count, at, (n) => order.includes(n)); i !== undefined; i = nextToLoad(count, at, (n) => order.includes(n))) order.push(i);
+  return order;
+};
 
 describe("loading order", () => {
-  it("loads the first frame, then every 8th, then every 4th, then the rest", () => {
-    expect(loadOrder(20)).toEqual([0, 8, 16, 4, 12, 1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19]);
+  it("loads every 8th frame, then outwards from where the visitor is", () => {
+    expect(loadAll(20, 10)).toEqual([0, 8, 16, 10, 9, 11, 12, 7, 13, 6, 14, 5, 15, 4, 3, 17, 2, 18, 1, 19]);
   });
   it("asks for every frame exactly once", () => {
-    for (const count of [1, 72, 120]) expect(new Set(loadOrder(count)).size).toBe(count);
-    for (const count of [1, 72, 120]) expect(loadOrder(count)).toHaveLength(count);
+    for (const count of [1, 72, 144]) expect([...loadAll(count, 40)].sort((a, b) => a - b)).toEqual(Array.from({ length: count }, (_, i) => i));
+  });
+  it("can stop early, with the key frames and the first few", () => {
+    expect(nextToLoad(20, 0, (i) => i % 8 === 0, 4)).toBe(1);
+    expect(nextToLoad(20, 0, (i) => i % 8 === 0 || i < 4, 4)).toBeUndefined();
+  });
+});
+
+describe("the pace of the /apps film", () => {
+  it("runs from start to end, never backwards, and the render script can invert it", () => {
+    expect(appsPace(0)).toBe(0);
+    expect(appsPace(1)).toBe(1);
+    for (let i = 1; i <= 200; i++) expect(appsPace(i / 200)).toBeGreaterThan(appsPace((i - 1) / 200));
+    for (const at of [0.1, 0.445, 0.6, 0.9]) expect(scrollAt(appsPace, appsPace(at))).toBeCloseTo(at, 5);
+  });
+  it("never turns the phone more than 6 degrees from one picture to the next", () => {
+    const angles = Array.from({ length: 144 }, (_, i) => appsPose(scrollAt(appsPace, i / 143)).angle);
+    angles.slice(1).forEach((angle, i) => expect(((angle - angles[i]!) * 180) / Math.PI).toBeLessThan(6));
   });
 });
 
@@ -43,8 +66,8 @@ describe("cover", () => {
   });
 });
 
-describe.each(["make", "apps", "web-apps"])("the rendered film %s", (film) => {
-  const variants = [["desktop", 120, 5], ["phone", 72, 1.8]] as const;
+describe.each(["make", "apps", "web-apps"] as const)("the rendered film %s", (film) => {
+  const variants = [["desktop", FILM_FRAMES[film].desktop, 5], ["phone", FILM_FRAMES[film].phone, 1.8]] as const;
   it.each(variants)("%s has all %i frames in both formats, within %f MB", (name, frames, limit) => {
     const folder = `public/films/${film}/${name}`;
     for (const type of ["avif", "webp"]) {

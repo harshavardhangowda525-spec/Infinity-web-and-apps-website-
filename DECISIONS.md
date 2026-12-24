@@ -115,3 +115,13 @@
 **Counting visits is off until launch.** `NEXT_PUBLIC_ANALYTICS=vercel` turns on Vercel Web Analytics, which sets no cookies. Private booking addresses are never sent, and everything after the “?” is cut off.
 
 **The home page got one more title.** On a phone, the light at the end of the loop opened onto almost a full screen of nothing. “What we make” now arrives there.
+
+## After Phase 5: the phone on /apps
+
+**All of the phone, always.** The film used to fill the window behind the header and the words, so on a laptop the header cut off its top, and on a short screen the words ran over it. Now header, phone and words each have their own room, and the phone is drawn as large as its room allows. A test checks seven screen sizes.
+
+**The next app is on the back of the phone.** It used to spin all the way round between two apps, showing an empty back, in about nine pictures on a phone screen. Half a turn in many more pictures is calmer, and there is always something to read.
+
+**Pictures go where the movement is.** The 144 pictures are spread by how far the phone moves, not evenly over the scroll, so two neighbours are never more than 6 degrees apart. The scroll itself is about a fifth shorter.
+
+**The player blends and forgets.** All films now mix two neighbouring pictures instead of jumping from one to the next, and only the pictures around the visitor are kept unpacked. A whole film unpacked took 265 MB on a phone and 690 MB on a laptop.

@@ -1,16 +1,11 @@
-/** Loading order: the first frame, then every 8th, then every 4th, then the rest. */
-export function loadOrder(count: number): number[] {
-  const order = [0];
-  const seen = new Set(order);
-  for (const step of [8, 4, 1]) {
-    for (let i = 0; i < count; i += step) {
-      if (!seen.has(i)) {
-        seen.add(i);
-        order.push(i);
-      }
-    }
-  }
-  return order;
+/** Every 8th frame is fetched first and stays unpacked, so there is always something close to show. */
+export const isKey = (i: number) => i % 8 === 0;
+
+/** The frame to fetch next: the key frames in order, then whatever is missing closest to where the visitor is, up to `until`. */
+export function nextToLoad(count: number, at: number, taken: (i: number) => boolean, until = count): number | undefined {
+  for (let i = 0; i < count; i += 8) if (!taken(i)) return i;
+  const nearest = nearestFrame(at, count, (i) => i < until && !taken(i));
+  return nearest < 0 ? undefined : nearest;
 }
 
 /** The loaded frame closest to the one wanted, or -1 when none is ready. */

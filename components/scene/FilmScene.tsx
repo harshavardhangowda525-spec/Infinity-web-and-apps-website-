@@ -3,7 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Group, LinearMipmapLinearFilter, Mesh, PlaneGeometry, ShaderMaterial, TextureLoader, Vector2, type Texture } from "three";
-import { APPS, DESK } from "@/lib/films";
+import { appsPose, DESK } from "@/lib/films";
 import { journey } from "@/lib/journey";
 import { composeMake, smoothstep, VIEW_HEIGHT } from "@/lib/ribbon/compose";
 import { ROW } from "@/lib/ribbon/curves";
@@ -124,7 +124,10 @@ export function FilmScene({ name }: { name: FilmName }) {
       const pairs = name === "phone" ? [[asked, asked]] : [["booking-1", "booking-2"], ["member-1", "member-2"], ["order-1", "order-2"]];
       for (const [a, b] of pairs) {
         const phone = picture(0.728, 1.572, 0.11);
-        phone.mesh.position.z = 0.09;
+        // The second flow is on the back.
+        const front = phones.length % 2 === 0;
+        phone.mesh.position.z = front ? 0.09 : -0.09;
+        phone.mesh.rotation.y = front ? 0 : Math.PI;
         phone.mesh.renderOrder = 1;
         load(phone.uniforms.uA, a!);
         load(phone.uniforms.uB, b!);
@@ -193,18 +196,15 @@ export function FilmScene({ name }: { name: FilmName }) {
     if (name === "apps") {
       u.uFrom.value = u.uTo.value = ROW.phone;
       u.uFlow.value = 0.1 + p * 2.4;
-      const ease = (centre: number, reach: number) => smoothstep(centre - reach, centre + reach, p);
-      const turned = APPS.turns.reduce((n, at) => n + ease(at, APPS.turn), 0);
-      // Slowly past square-on while a flow is read, then once round to the next.
-      const edges = [0, ...APPS.turns, 1];
-      const flow = Math.min(2, Math.floor(turned + 0.5));
-      const drift = edges.slice(0, 3).reduce((n, from, i) => n + Math.min(1, Math.max(0, (p - from) / (edges[i + 1]! - from))), 0);
-      group.scale.setScalar(place.scale * (1.35 - 0.1 * wide));
-      group.position.set(place.position[0], place.position[1] - VIEW_HEIGHT * 0.025 * (1 - wide), 0);
-      group.rotation.set(0.1, -0.44 + turned * (Math.PI * 2 - 0.62) + drift * 0.62, 0.02);
+      const { turned, slides, angle } = appsPose(p);
+      // For the page the phone fills its own tall picture; the page finds room for it.
+      if (centred) group.scale.setScalar(place.scale * (1.35 - 0.1 * wide));
+      else group.scale.setScalar(VIEW_HEIGHT * 0.53);
+      group.position.set(centred ? place.position[0] : 0, 0, 0);
+      group.rotation.set(0.1, angle - 0.36, 0.02);
       set.phones.forEach((phone, i) => {
-        phone.mesh.visible = i === flow;
-        phone.uniforms.uSlide.value = ease(APPS.slides[i]!, APPS.slide);
+        phone.mesh.visible = Math.abs(turned - i) < 1;
+        phone.uniforms.uSlide.value = slides[i]!;
       });
     }
 
