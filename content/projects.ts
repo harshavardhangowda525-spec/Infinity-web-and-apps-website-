@@ -46,7 +46,7 @@ export const builtProjects: BuiltProject[] = [
       { ...picture("muscle-house-kiosk", 800, "The first screen at the entrance: join the gym, enquire, or continue an enquiry"), caption: "The touchscreen at the entrance. Demo version." },
       { ...picture("muscle-house-plans", 800, "Choosing a membership plan on the touchscreen"), caption: "Choosing a plan, the first of five steps. Sample data." },
     ],
-    permission: false,
+    permission: true,
   },
   {
     slug: "namma-physio",
@@ -60,7 +60,7 @@ export const builtProjects: BuiltProject[] = [
     page: picture("namma-physio", 3416, "The Namma Physiotherapy Centre website"),
     phone: phone("namma-physio", "Namma Physiotherapy Centre"),
     more: [{ ...picture("namma-physio-billing", 800, "The billing software: today's collections, appointment requests and revenue by month"), caption: "The billing software. The patients and amounts are sample data." }],
-    permission: false,
+    permission: true,
   },
   {
     slug: "regain",
@@ -74,7 +74,7 @@ export const builtProjects: BuiltProject[] = [
     page: picture("regain", 3641, "The Regain Physiotherapy & Rehab website"),
     phone: phone("regain", "Regain Physiotherapy & Rehab"),
     more: [],
-    permission: false,
+    permission: true,
   },
   {
     slug: "endo-dental",
@@ -89,7 +89,7 @@ export const builtProjects: BuiltProject[] = [
     page: picture("endo-dental", 800, "The opening of the Endo Dental Clinic website"),
     phone: phone("endo-dental", "Endo Dental Clinic"),
     more: [],
-    permission: false,
+    permission: true,
   },
 ];
 

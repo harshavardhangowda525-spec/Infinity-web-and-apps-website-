@@ -274,11 +274,11 @@ test("what the owner saves is on the site for the next visitor, and permission c
   await expect(owner.getByLabel("Their words").last()).toHaveValue("It just works.");
 });
 
-test("Work appears with the first published project, and goes with the last", async ({ browser }) => {
+test("a project saved in the admin joins the client work, and leaves it when deleted", async ({ browser }) => {
   const page = await visitor(browser);
   const work = page.getByRole("banner").getByRole("link", { name: "Work", exact: true });
-  expect((await page.goto("/work"))!.status()).toBe(404);
-  await expect(work).toHaveCount(0);
+  await page.goto("/work");
+  await expect(page.locator(".work-track")).toHaveCount(4);
   await owner.goto("/admin/content");
   await owner.getByText("Add a project").tap();
   await owner.locator("#client-new-project").fill("Test project");
@@ -306,7 +306,9 @@ test("Work appears with the first published project, and goes with the last", as
   owner.once("dialog", (dialog) => dialog.accept());
   await owner.locator("li", { has: owner.locator("summary", { hasText: "Test project" }) }).getByRole("button", { name: "Delete" }).tap();
   await expect(owner.locator("summary", { hasText: "Test project" })).toHaveCount(0);
-  expect((await page.goto("/work"))!.status()).toBe(404);
+  expect((await page.goto("/work/test-project"))!.status()).toBe(404);
+  await page.goto("/work");
+  await expect(page.locator(".work-track")).toHaveCount(4);
 });
 
 test("a day off closes that day for visitors, and no hours at all closes the calendar", async ({ browser }) => {

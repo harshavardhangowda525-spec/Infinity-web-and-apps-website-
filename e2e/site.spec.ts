@@ -1,9 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { preview } from "./addresses";
 
-const pages = ["/", "/websites", "/apps", "/web-apps", "/pricing", "/about", "/contact", "/book", "/for/dental-clinics", "/for/physiotherapy", "/for/gyms", "/for/salons", "/privacy", "/terms"];
+const pages = ["/", "/websites", "/apps", "/web-apps", "/pricing", "/about", "/contact", "/book", "/for/dental-clinics", "/for/physiotherapy", "/for/gyms", "/for/salons", "/work", "/work/muscle-house", "/work/namma-physio", "/work/regain", "/work/endo-dental", "/privacy", "/terms"];
+/** The picture a shared link shows. All projects use the one of Work. */
+const card = (path: string) => (path === "/" ? "home" : path.startsWith("/work/") ? "work" : path.slice(1).replace("/", "-"));
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 
 test("the words, the price and the links are in the HTML before any script runs", async ({ request }) => {
@@ -86,7 +87,9 @@ test("the footer switch turns motion off and the choice is remembered", async ({
 test("scrolling through the loop turns night into day, and back", async ({ page }) => {
   await page.goto("/?tier=low");
   const header = page.locator(".site-header");
-  await page.waitForTimeout(500);
+  // The scene gets its full height, and the page its motion, a moment after opening.
+  await expect.poll(() => page.evaluate(() => document.getElementById("hero")!.offsetHeight / innerHeight)).toBeGreaterThan(1.5);
+  await expect(page.locator("[data-reached]").first()).toBeAttached();
   const end = await page.evaluate(() => document.getElementById("hero")!.offsetHeight - innerHeight);
   await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), end * 0.9);
   await expect(header).toHaveAttribute("data-ground", "bone");
@@ -216,11 +219,10 @@ test("the canvas follows the journey: held in the window for the loop, moving wi
 });
 
 test("a page that does not exist says so, and leads home", async ({ page }) => {
-  for (const path of ["/nothing-here", "/for/astronauts", "/work", "/work/anything"]) {
+  for (const path of ["/nothing-here", "/for/astronauts", "/work/anything"]) {
     expect((await page.goto(path))!.status(), path).toBe(404);
     await expect(page.getByRole("heading", { level: 1, name: "This page got tangled." })).toBeVisible();
   }
-  await expect(page.getByRole("link", { name: "Work", exact: true })).toHaveCount(0);
   await page.getByRole("link", { name: "Go to the home page" }).click();
   await expect(page).toHaveURL(/\/$/);
 });
@@ -381,7 +383,7 @@ test("every page has its own title, description, address and structured data", a
     }
     expect(description.length, `${path}: ${description}`).toBeLessThanOrEqual(165);
     expect(canonical).toBe(path);
-    expect(image).toBe(`/og/${path === "/" ? "home" : path.slice(1).replace("/", "-")}`);
+    expect(image).toBe(`/og/${card(path)}`);
     const types = data.map((item) => item["@type"]);
     expect(types).toContain(path === "/" ? "ProfessionalService" : "BreadcrumbList");
     expect(types.includes("FAQPage"), path).toBe((await page.locator("details.question").count()) > 0);
@@ -394,7 +396,7 @@ test("every page has its own title, description, address and structured data", a
 
 test("each link has a picture that WhatsApp will take", async ({ request }) => {
   for (const path of pages) {
-    const answer = await request.get(`/og/${path === "/" ? "home" : path.slice(1).replace("/", "-")}`);
+    const answer = await request.get(`/og/${card(path)}`);
     expect(answer.headers()["content-type"], path).toBe("image/jpeg");
     const picture = await answer.body();
     expect(picture.length, path).toBeLessThan(150_000);
@@ -443,7 +445,7 @@ for (const [name, viewport] of [["phone", { width: 390, height: 844 }], ["deskto
 
 test("client work: the window travels down the client's site, and rests for those who want stillness", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${preview}/?tier=low`);
+  await page.goto("/?tier=low");
   const project = page.locator(".work-track").first();
   const travelled = async (share: number) => {
     await project.evaluate((el, at) => scrollTo({ top: el.getBoundingClientRect().top + scrollY + (el.clientHeight - innerHeight) * at, behavior: "instant" }), share);
@@ -457,17 +459,17 @@ test("client work: the window travels down the client's site, and rests for thos
   expect((await travelled(0)).above).toBeCloseTo(0, 0);
   expect((await travelled(0.5)).above).toBeGreaterThan(300);
   expect((await travelled(1)).below).toBeCloseTo(0, 0);
-  await page.goto(`${preview}/?tier=still`);
+  await page.goto("/?tier=still");
   expect((await travelled(0.5)).above).toBeCloseTo(0, 0);
 });
 
 test("every project has a page whose pictures load, and nothing runs off a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto(`${preview}/work`);
+  await page.goto("/work");
   const paths = await page.locator(".work-track a[href^='/work/']").evaluateAll((all) => all.map((el) => el.getAttribute("href")!));
   expect(paths).toHaveLength(4);
   for (const path of ["/work", ...paths]) {
-    await page.goto(preview + path);
+    await page.goto(path);
     for (const picture of await page.locator("main img").all()) {
       await picture.scrollIntoViewIfNeeded();
       await expect.poll(() => picture.evaluate((el: HTMLImageElement) => el.naturalWidth), { message: path }).toBeGreaterThan(0);

@@ -54,7 +54,7 @@ export const facts = {
   callHours: waiting<string>("Call hours", "For example Mon–Sat, 10:00–19:00"),
   legalIdentity: waiting<string>("Registered business name and address"),
   founderStory: waiting<string>("Founder photo and story"),
-  projects: waiting<true>("Permission from each client in content/projects.ts to be shown", "Until then they appear on previews only"),
+  projects: yes("Permission from each client in content/projects.ts to be shown", true),
   testimonials: waiting<string[]>("Real testimonials, with name, business and permission"),
 } satisfies Record<string, Fact<unknown>>;
 

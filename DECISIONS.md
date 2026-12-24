@@ -130,7 +130,7 @@
 
 **Four projects, taken from their own repositories:** Muscle House Gym, Namma Physiotherapy Centre, Regain Physiotherapy & Rehab and Endo Dental Clinic. Repositories that call themselves demos or proposals are not shown as clients, nor are those where nothing says the business ordered the work.
 
-**Permission decides what the public sees.** Each project in `content/projects.ts` has `permission`. While it is `false` the project appears in development and on Vercel previews only. Links stay out until the address was opened and found working.
+**Permission decides what the public sees.** Each project in `content/projects.ts` has `permission`. While it is `false` the project appears in development and on Vercel previews only. The owner confirmed on 24 December 2026 that the clients agreed, so all four are public. Links stay out until the address was opened and found working.
 
 **Pictures of the real thing.** Every site was started from its repository and photographed. Sections with patients' names in reviews are left out. The software is shown with its built-in sample data, and says so. The Endo Dental pictures say that the photographs are stand-ins.
 
