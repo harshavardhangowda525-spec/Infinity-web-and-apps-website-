@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
     path: "/pricing",
     title: "Pricing",
-    description: `A standard business website is ${websitePrice}. Shops, apps and dashboards get a fixed quote after one call.`,
+    description: `A standard business website is ${websitePrice}. Shops, apps, dashboards and AI automations get a fixed quote after one call.`,
   });
 }
 
@@ -40,6 +40,7 @@ export default async function Pricing() {
     ["Online shop", "A catalogue, a basket, online payment and orders that reach your phone."],
     ["Mobile app", "One app for iPhone and Android, with everything the stores ask for."],
     ["Web app or dashboard", "One screen in place of the register, the spreadsheet and the groups."],
+    ["AI automation", "One daily job that runs by itself, with the tools you already use."],
   ] as const;
   return (
     <>

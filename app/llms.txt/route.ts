@@ -11,18 +11,19 @@ export async function GET() {
   const link = (name: string, path: string, about: string) => `- [${name}](${siteUrl}${path}): ${about}`;
   const text = [
     `# ${facts.companyName.value}`,
-    `> Websites, mobile apps, web apps and dashboards for businesses, designed and built in ${facts.city.value}, India by the founder, ${facts.founder.value}. A standard business website is ${websitePrice}.`,
+    `> Websites, mobile apps, web apps, dashboards and AI automations for businesses, designed and built in ${facts.city.value}, India by the founder, ${facts.founder.value}. A standard business website is ${websitePrice}.`,
     [
       "## Prices",
       `- Standard business website: ${websitePrice}`,
       ...(websiteIncludes ? [`- Included: ${websiteIncludes.join("; ")}`] : []),
-      `- Online shops, apps, web apps and dashboards: ${otherPrices ?? "a fixed quote after one call, before any work starts"}`,
+      `- Online shops, apps, web apps, dashboards and AI automations: ${otherPrices ?? "a fixed quote after one call, before any work starts"}`,
     ],
     [
       "## Pages",
       link("Business websites", "/websites", "what a site does, with a sample homepage to try"),
       link("Mobile apps", "/apps", "when an app is worth it, and when a website is better"),
       link("Web apps and dashboards", "/web-apps", "one screen in place of the register and the spreadsheet"),
+      link("AI automations", "/automations", "everyday jobs that can run by themselves, and which should not"),
       link("Pricing", "/pricing", "the price, what changes it and what comes after launch"),
       ...(projects.length ? [link("Work", "/work", "websites and software built for clients")] : []),
       link("About", "/about", "who builds it and how"),

@@ -34,7 +34,7 @@ const rupee = localFont({
 
 export async function generateMetadata(): Promise<Metadata> {
   const { websitePrice } = await publicContent();
-  const description = `We design and build websites, apps and dashboards for businesses in Bengaluru and beyond. Business websites start at ${websitePrice}.`;
+  const description = `We design and build websites, apps, dashboards and AI automations for businesses in Bengaluru and beyond. Business websites start at ${websitePrice}.`;
   return {
     metadataBase: new URL(siteUrl),
     title: { default: homeTitle, template: "%s | Infinity Web and Apps" },

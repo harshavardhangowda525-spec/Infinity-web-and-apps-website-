@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 
-const pages = ["/", "/websites", "/apps", "/web-apps", "/pricing", "/about", "/contact", "/book", "/for/dental-clinics", "/for/physiotherapy", "/for/gyms", "/for/salons", "/work", "/work/muscle-house", "/work/namma-physio", "/work/regain", "/work/endo-dental", "/privacy", "/terms"];
+const pages = ["/", "/websites", "/apps", "/web-apps", "/automations", "/pricing", "/about", "/contact", "/book", "/for/dental-clinics", "/for/physiotherapy", "/for/gyms", "/for/salons", "/work", "/work/muscle-house", "/work/namma-physio", "/work/regain", "/work/endo-dental", "/privacy", "/terms"];
 /** The picture a shared link shows. All projects use the one of Work. */
 const card = (path: string) => (path === "/" ? "home" : path.startsWith("/work/") ? "work" : path.slice(1).replace("/", "-"));
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
@@ -442,6 +442,30 @@ for (const [name, viewport] of [["phone", { width: 390, height: 844 }], ["deskto
     }
   });
 }
+
+test("the menu keeps the call button on one line on a tablet", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/pricing?tier=low");
+  const button = (await page.locator("header nav .button").boundingBox())!;
+  expect(button.height).toBeLessThan(56);
+  expect(button.x + button.width).toBeLessThanOrEqual(768);
+});
+
+test("AI automations: choosing a job shows what is left to do, and says the data is invented", async ({ page }) => {
+  await page.goto("/automations?tier=low");
+  await expect(page.getByText("A new line in your expenses")).toBeVisible();
+  await page.locator(".pick", { hasText: "The day ends" }).click();
+  await expect(page.getByText("Your day, in one message at 8 pm")).toBeVisible();
+  await expect(page.getByText("A new line in your expenses")).toHaveCount(0);
+  await expect(page.getByText("Prepared examples with invented data.")).toBeVisible();
+});
+
+test("Orbit is hinted at once, on the home page, and nowhere else", async ({ request }) => {
+  for (const path of pages) {
+    const seen = (await (await request.get(path)).text()).replace(/<script[\s\S]*?<\/script>/g, "").match(/called Orbit/g)?.length ?? 0;
+    expect(seen, path).toBe(path === "/" ? 1 : 0);
+  }
+});
 
 test("client work: the wheel scrolls the website in its window, and the page only once its end is reached", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

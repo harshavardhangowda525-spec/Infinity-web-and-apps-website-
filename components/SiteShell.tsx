@@ -12,7 +12,7 @@ import { ThumbBar } from "./ThumbBar";
 export async function SiteShell({ children }: { children: ReactNode }) {
   const { projects } = await publicContent();
   // Work is listed only once there is a real project to show.
-  const pages = projects.length ? [...navigation.slice(0, 3), { href: "/work", label: "Work" }, ...navigation.slice(3)] : navigation;
+  const pages = projects.length ? [...navigation.slice(0, 4), { href: "/work", label: "Work" }, ...navigation.slice(4)] : navigation;
   return (
     <>
       <a href="#main" className="button fixed left-4 top-4 z-50 -translate-y-24 focus:translate-y-0">

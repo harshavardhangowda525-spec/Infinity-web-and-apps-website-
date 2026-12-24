@@ -18,6 +18,7 @@ export const clientPortalUrl = process.env.NEXT_PUBLIC_CLIENT_PORTAL_URL || null
 export const navigation = [
   { href: "/websites", label: "Websites" },
   { href: "/apps", label: "Apps" },
+  { href: "/automations", label: "AI" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
 ] as const;
@@ -26,6 +27,7 @@ export const footerPages = [
   { href: "/websites", label: "Websites" },
   { href: "/apps", label: "Mobile apps" },
   { href: "/web-apps", label: "Web apps and dashboards" },
+  { href: "/automations", label: "AI automations" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },

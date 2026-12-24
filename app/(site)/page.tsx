@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/Hero";
+import { Automate } from "@/components/home/Automate";
+import { ComingSoon } from "@/components/home/ComingSoon";
 import { Compare } from "@/components/home/Compare";
 import { Contact } from "@/components/home/Contact";
 import { Founder } from "@/components/home/Founder";
@@ -26,8 +28,10 @@ export default function Home() {
       <Offer />
       <Steps />
       <Founder />
+      <Automate />
       <Work />
       <Voices />
+      <ComingSoon />
       <Questions />
       <Contact />
     </div>

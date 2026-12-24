@@ -1,6 +1,6 @@
 import { digitsOf } from "./phone";
 
-export const needs = ["Website", "App", "Web app or dashboard", "Not sure yet"] as const;
+export const needs = ["Website", "App", "Web app or dashboard", "AI automation", "Not sure yet"] as const;
 
 export type Enquiry = { name: string; phone: string; business: string; need: string; message: string };
 export type EnquiryErrors = Partial<Record<keyof Enquiry | "email" | "consent" | "slot", string>>;

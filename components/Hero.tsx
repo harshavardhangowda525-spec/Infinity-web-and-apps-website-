@@ -26,7 +26,7 @@ export async function Hero() {
               Your business deserves a website people remember.
             </h1>
             <p className="mt-6 max-w-[34rem] md:mt-8 md:text-lg">
-              We design and build websites, apps and dashboards for businesses in Bengaluru and beyond. Business websites
+              We design and build websites, apps, dashboards and AI automations for businesses in Bengaluru and beyond. Business websites
               start at <span className="whitespace-nowrap">{websitePrice}.</span>
             </p>
             <div className="mt-6 flex flex-wrap gap-3 md:mt-8">

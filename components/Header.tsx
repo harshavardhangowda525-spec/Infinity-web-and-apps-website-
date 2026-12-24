@@ -62,7 +62,7 @@ export function Header({ navigation }: { navigation: readonly { href: string; la
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-5 md:flex lg:gap-8">
           {navigation.map(({ href, label }) => (
             <Link
               key={href}
@@ -73,7 +73,7 @@ export function Header({ navigation }: { navigation: readonly { href: string; la
               {label}
             </Link>
           ))}
-          <Link href="/book" className="button min-h-11 px-5 py-2 text-base">
+          <Link href="/book" className="button min-h-11 whitespace-nowrap px-4 py-2 text-base lg:px-5">
             Book a call
           </Link>
         </nav>

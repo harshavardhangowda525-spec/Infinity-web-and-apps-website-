@@ -149,3 +149,9 @@
 **`proxy.ts` runs through a part of OpenNext that its makers call experimental.** On the public site only page data and wrong addresses pass through it. Run the browser tests against `npm run cf:preview -- --port 3100` after every update of Next.js or OpenNext.
 
 **The price on the share pictures comes from `content/facts.ts`,** not from the admin. After a change there, draw them again.
+
+## AI automations and Orbit
+
+**AI automations are a service of their own,** at the owner's request (24 December 2026): a page, a place on the home page, in the menu, the prices and the enquiry form. The examples are prepared and say so; no AI runs on this site. The page also says what is better left to a person, and that AI makes mistakes.
+
+**Orbit gets one hint.** The brief allowed only a footer link. The owner asked for a single clue: that something new is coming, by affordable monthly subscription. It stands once, near the end of the home page, with no features, picture, price or date. "No one else offers this price" is left out, because it cannot be shown to be true. The footer link still waits for Orbit's address.

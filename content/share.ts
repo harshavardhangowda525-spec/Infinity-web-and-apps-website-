@@ -18,6 +18,7 @@ export const shareCards: Record<string, ShareCard> = {
   websites: card("Websites that bring people to your door", "A complete business website: {price}", "browser", true),
   apps: card("One app for iPhone and Android", "Bookings, orders and memberships", "phone", true),
   "web-apps": card("The register, the spreadsheet, the groups. Now one screen.", "Web apps and dashboards", "desk", true),
+  automations: card("Hand over the work you repeat every day", "AI automations for businesses", "loop"),
   pricing: card("One price, agreed before we start", "Business website: {price}", "loop"),
   about: card("You talk to the person who builds it", "Harshavardhan Gowda, Bengaluru", "loop"),
   contact: card("Tell us about your business", "We reply within one working day", "loop"),
