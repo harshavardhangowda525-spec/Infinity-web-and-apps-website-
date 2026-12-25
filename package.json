@@ -29,9 +29,9 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
     "render:share": "tsx scripts/render-share.ts",
     "render:og": "tsx scripts/render-og.tsx",
-    "cf:build": "SITE_HOST=cloudflare NEXT_PUBLIC_SITE_URL=https://infinitywebandapps.in opennextjs-cloudflare build && opennextjs-cloudflare populateCache local && tsx scripts/cf-pages.ts",
+    "cf:build": "SITE_HOST=cloudflare NEXT_PUBLIC_SITE_URL=https://infinitywebandapps.in DATABASE_URL= next build && SITE_HOST=cloudflare NEXT_PUBLIC_SITE_URL=https://infinitywebandapps.in DATABASE_URL= tsx scripts/cf-pages.ts",
     "cf:preview": "wrangler dev",
-    "cf:deploy": "opennextjs-cloudflare deploy"
+    "cf:deploy": "wrangler deploy"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -54,7 +54,6 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@fontsource/caveat": "^5.3.1",
-    "@opennextjs/cloudflare": "^1.21.2",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.8",

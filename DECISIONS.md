@@ -142,11 +142,11 @@
 
 **The owner chose Cloudflare's free plan.** It allows 10 ms of computing per visit and 3 MB of code. Building each page per visit took 12 to 16 ms, and drawing the share pictures on request put the code over the limit. So pages are made while building and the share pictures are files.
 
-**Finished pages skip the site's engine.** `cloudflare/worker.ts` hands them out as files. Measured in Cloudflare's local runtime, with the runtime's own cost taken off, a page needs about 3 ms, moving between pages 6 ms and the page for wrong addresses 7 ms.
+**The Cloudflare version is finished files only.** The first live deployment (25 December 2026) showed what local tests could not: every page worked, but wrong addresses, the site map and page data started the whole site engine and were refused for using too much computing (error 1102). Now `scripts/cf-pages.ts` prepares those too, and `cloudflare/worker.ts` only hands files out: 15 KB of code instead of 2,346 KB. OpenNext is no longer needed and is removed.
 
 **The script policy stays strict.** A page made in advance cannot hold a code that is new for every visit. Instead `scripts/cf-pages.ts` lists the fingerprint of every script inside each page, and the browser runs those and the site's own files, nothing else.
 
-**`proxy.ts` runs through a part of OpenNext that its makers call experimental.** On the public site only page data and wrong addresses pass through it. Run the browser tests against `npm run cf:preview -- --port 3100` after every update of Next.js or OpenNext.
+**The admin, calendar and stored enquiries are not in this version.** They need a database and a server that computes for each visit, which means a paid plan or another host for that part. After every update of Next.js, run the browser tests against `npm run cf:preview -- --port 3100`: the page data follows how Next.js names its files.
 
 **The price on the share pictures comes from `content/facts.ts`,** not from the admin. After a change there, draw them again.
 

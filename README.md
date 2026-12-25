@@ -72,6 +72,8 @@ Client work is in `content/projects.ts`. A project reaches the public site once 
 
 Without a database every page is made while building, so the free plan is enough. The site then hands enquiries and call requests to the visitor's own email app.
 
+The site was first published on 25 December 2026, by hand, at `infinity-web-and-apps-website.infinitywebandapps.workers.dev`. Both addresses of the domain are attached and work once its nameservers point to Cloudflare. The steps below make Cloudflare publish every push by itself.
+
 1. In Cloudflare, open Workers & Pages, create an application and import this repository.
 2. Build command: `npm run cf:build`. Deploy command: `npx wrangler deploy`. The branch is `main`.
 3. The address, `https://infinitywebandapps.in`, is part of `cf:build`. **The Cloudflare version is therefore open to search engines from its first deployment;** previews elsewhere still ask not to be listed.
@@ -80,7 +82,7 @@ Without a database every page is made while building, so the free plan is enough
 
 To try it here: `npm run cf:build`, then `npm run cf:preview`. Changes to facts, words or projects reach visitors with the next deployment.
 
-**Before the database goes live there,** three things are still to be done: database connections that suit Workers, the timer that calls `/api/cron`, and a place to keep pages that the admin changes (or a paid plan, because pages made for each visit need more computing than the free plan gives). `npm run facts` lists the facts still missing. The database itself exists: the Neon project `infinity-web-and-apps-website` in Singapore.
+**The Cloudflare version holds no admin, calendar or stored enquiries:** it is finished files only. Those need a server that computes for each visit, so a paid plan or another host for that part. `npm run facts` lists the facts still missing. The database itself exists: the Neon project `infinity-web-and-apps-website` in Singapore.
 
 ## Search and sharing
 

@@ -466,6 +466,19 @@ test("nothing reads as a placeholder, and WhatsApp is offered on every page", as
   }
 });
 
+test("moving from page to page loads only what is new, and an unknown address in between is a 404", async ({ page, request }) => {
+  await page.goto("/pricing?tier=low");
+  await page.evaluate(() => Object.assign(window, { stayed: true }));
+  for (const [link, heading] of [["AI", "Hand over the work"], ["Work", ""], ["Pricing", "One price"]] as const) {
+    await page.locator("header nav").getByRole("link", { name: link, exact: true }).click();
+    await expect(page.locator("h1")).toContainText(heading);
+    await expect(page.locator(`header nav a[aria-current="page"]`).first()).toHaveText(link);
+  }
+  expect(await page.evaluate(() => "stayed" in window), "no full reload").toBe(true);
+  expect((await request.get("/_not-found")).status()).toBe(404);
+  expect((await request.get("/work/", { maxRedirects: 0 })).status()).toBe(308);
+});
+
 test("AI automations: choosing a job shows what is left to do, and says these are examples", async ({ page }) => {
   await page.goto("/automations?tier=low");
   await expect(page.getByText("A new line in your expenses")).toBeVisible();
