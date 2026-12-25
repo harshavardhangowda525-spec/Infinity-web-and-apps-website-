@@ -9,6 +9,7 @@ import { publicContent } from "@/lib/server/content";
 
 const businessId = `${siteUrl}/#business`;
 const founderId = `${siteUrl}/about#founder`;
+const city = { "@type": "City", name: facts.city.value, alternateName: "Bangalore" };
 
 function Data({ data }: { data: Record<string, unknown> }) {
   // Answers and prices come from the admin, so nothing in them may close the tag.
@@ -31,8 +32,9 @@ export async function BusinessData() {
         email: confirmed(facts.email) ?? undefined,
         telephone: phone ?? undefined,
         founder: { "@type": "Person", "@id": founderId, name: facts.founder.value },
+        alternateName: "Infinity Web & Apps",
         address: { "@type": "PostalAddress", addressLocality: facts.city.value, addressCountry: "IN" },
-        areaServed: { "@type": "City", name: facts.city.value },
+        areaServed: city,
         sameAs: [instagramLink],
         makesOffer: {
           "@type": "Offer",
@@ -68,6 +70,44 @@ export function FaqData({ questions }: { questions: { question: string; answer: 
       data={{
         "@type": "FAQPage",
         mainEntity: questions.map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
+      }}
+    />
+  );
+}
+
+/** One thing we make. The price is there only if the page shows it too. */
+export function ServiceData({ name, path, description, price }: { name: string; path: string; description: string; price?: string }) {
+  return (
+    <Data
+      data={{
+        "@type": "Service",
+        name,
+        serviceType: name,
+        description,
+        url: siteUrl + path,
+        areaServed: city,
+        provider: { "@type": "ProfessionalService", "@id": businessId, name: facts.companyName.value, url: siteUrl },
+        offers: price ? { "@type": "Offer", price: price.replace(/[^\d.]/g, ""), priceCurrency: "INR", url: `${siteUrl}/pricing` } : undefined,
+      }}
+    />
+  );
+}
+
+export function SiteData() {
+  return <Data data={{ "@type": "WebSite", "@id": `${siteUrl}/#website`, name: facts.companyName.value, url: siteUrl, inLanguage: "en-IN", publisher: { "@id": businessId } }} />;
+}
+
+export function ArticleData({ title, path, updated }: { title: string; path: string; updated: string }) {
+  return (
+    <Data
+      data={{
+        "@type": "Article",
+        headline: title,
+        mainEntityOfPage: siteUrl + path,
+        image: `${siteUrl}/og/guides.jpg`,
+        dateModified: updated,
+        author: { "@type": "Person", "@id": founderId, name: facts.founder.value, url: `${siteUrl}/about` },
+        publisher: { "@type": "Organization", "@id": businessId, name: facts.companyName.value, url: siteUrl },
       }}
     />
   );

@@ -3,18 +3,21 @@ import Link from "next/link";
 import { Closing, Daylight, Lines, Row } from "@/components/InnerPage";
 import { AppsFilm } from "@/components/inner/AppsFilm";
 import { pageMetadata } from "@/lib/seo";
-import { Trail } from "@/components/StructuredData";
+import { ServiceData, Trail } from "@/components/StructuredData";
+
+const description = "Mobile app development in Bangalore for small businesses: one app for iPhone and Android. What changes the cost, and when a website is better.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/apps",
-  title: "Mobile apps for iPhone and Android",
-  description: "One app for iPhone and Android: bookings, orders and memberships. What the app stores ask for, what changes the cost, and when a website is the better choice.",
+  title: "Mobile app development in Bangalore",
+  description,
 });
 
 export default function Apps() {
   return (
     <>
       <Trail to={[["Mobile apps", "/apps"]]} />
+      <ServiceData name="Mobile app development" path="/apps" description={description} />
       <AppsFilm />
       <Daylight>
         <h2 className="display max-w-[14ch] text-[clamp(2.1rem,6.2vw,5.4rem)]">You may not need an app</h2>
@@ -57,6 +60,9 @@ export default function Apps() {
             ]}
           />
           <p>Their review can take a few days and may come back with questions. We prepare all of it with you and answer them.</p>
+        </Row>
+        <Row title="Who builds it">
+          <p>We design and build mobile apps in Bengaluru (Bangalore) for clinics, gyms, salons, shops and other small businesses. You talk to the person who writes the code, from the first call to the app stores.</p>
         </Row>
         <Row title="What changes the cost">
           <Lines

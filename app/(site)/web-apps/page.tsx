@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Closing, Daylight, Lines, Row } from "@/components/InnerPage";
 import { Dashboard } from "@/components/inner/Dashboard";
 import { DeskFilm } from "@/components/inner/DeskFilm";
 import { pageMetadata } from "@/lib/seo";
-import { Trail } from "@/components/StructuredData";
+import { ServiceData, Trail } from "@/components/StructuredData";
+
+const description = "Custom web apps and dashboards for businesses in Bangalore: one screen in place of the register, the spreadsheet and the WhatsApp groups. Try one yourself.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/web-apps",
-  title: "Web apps and dashboards",
-  description: "Replace the register, the spreadsheet and the WhatsApp groups with one screen that shows how the business is doing. Try the dashboard yourself.",
+  title: "Web app and dashboard development in Bangalore",
+  description,
 });
 
 export default function WebApps() {
   return (
     <>
       <Trail to={[["Web apps and dashboards", "/web-apps"]]} />
+      <ServiceData name="Web app and dashboard development" path="/web-apps" description={description} />
       <DeskFilm />
       <Daylight id="try">
         <Dashboard />
@@ -35,6 +39,12 @@ export default function WebApps() {
         </Row>
         <Row title="Where it runs">
           <p>In the browser, on the computer at the desk and on your phone. Nothing to install. Each person signs in and sees only what they should.</p>
+        </Row>
+        <Row title="Who builds it">
+          <p>We build custom software, web apps and dashboards in Bengaluru (Bangalore) for small businesses. Two examples: the front desk of a gym, and the billing of a physiotherapy clinic.</p>
+          <Link href="/work" className="link">
+            See our work
+          </Link>
         </Row>
         <Row title="What it costs">
           <p>You get a fixed quote after one call, before any work starts. It depends on how many people use it, what has to be moved over from your old records, and what it has to connect to.</p>

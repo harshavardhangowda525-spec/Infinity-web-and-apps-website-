@@ -1,4 +1,5 @@
 import { facts } from "@/content/facts";
+import { guides } from "@/content/guides";
 import { industries } from "@/content/industries";
 import { instagramLink, siteUrl } from "@/content/site";
 import { publicContent } from "@/lib/server/content";
@@ -11,7 +12,7 @@ export async function GET() {
   const link = (name: string, path: string, about: string) => `- [${name}](${siteUrl}${path}): ${about}`;
   const text = [
     `# ${facts.companyName.value}`,
-    `> Websites, mobile apps, web apps, dashboards and AI automations for businesses, designed and built in ${facts.city.value}, India by the founder, ${facts.founder.value}. A standard business website is ${websitePrice}.`,
+    `> Websites, mobile apps, web apps, dashboards and AI automations for businesses, designed and built in ${facts.city.value} (Bangalore), India by the founder, ${facts.founder.value}. A standard business website is ${websitePrice}.`,
     [
       "## Prices",
       `- Standard business website: ${websitePrice}`,
@@ -21,6 +22,7 @@ export async function GET() {
     [
       "## Pages",
       link("Business websites", "/websites", "what a site does, with a homepage to try with your own name on it"),
+      link("Online shops", "/online-shops", "what a shop needs, and when a normal website is enough"),
       link("Mobile apps", "/apps", "when an app is worth it, and when a website is better"),
       link("Web apps and dashboards", "/web-apps", "one screen in place of the register and the spreadsheet"),
       link("AI automations", "/automations", "everyday jobs that can run by themselves, and which should not"),
@@ -31,6 +33,7 @@ export async function GET() {
       link("Contact", "/contact", `answers ${facts.replyTime.value}`),
       ...industries.map(({ slug, title, description }) => link(title, `/for/${slug}`, description)),
     ],
+    ["## Guides", ...guides.map(({ slug, title, description }) => link(title, `/guides/${slug}`, description.replaceAll("{price}", websitePrice)))],
     ["## Contact", `- Email: ${facts.email.value}`, ...(phone ? [`- Phone: ${phone}`] : []), ...(whatsapp ? [`- WhatsApp: ${whatsapp}`] : []), `- Instagram: ${instagramLink}`],
     ["## Questions", ...(faqs.home ?? []).map(({ question, answer }) => `- ${question} ${answer}`)],
     ["## Please note", "- The businesses in the concept designs (Little Fern Dental, Ironleaf Gym and others) are our own creations, not clients."],

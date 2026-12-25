@@ -16,6 +16,8 @@ const card = (title: string, line: string, picture: string, sample?: true): Shar
 export const shareCards: Record<string, ShareCard> = {
   home: card("A website people remember", "Websites and apps, made in Bengaluru", "loop"),
   websites: card("Websites that bring people to your door", "A complete business website: {price}", "browser", true),
+  "online-shops": card("Online shops for small businesses", "Catalogue, basket, payment", "browser", true),
+  guides: card("Before you spend money on a website", "Plain answers for business owners", "loop"),
   apps: card("One app for iPhone and Android", "Bookings, orders and memberships", "phone", true),
   "web-apps": card("The register, the spreadsheet, the groups. Now one screen.", "Web apps and dashboards", "desk", true),
   automations: card("Hand over the work you repeat every day", "AI automations for businesses", "loop"),

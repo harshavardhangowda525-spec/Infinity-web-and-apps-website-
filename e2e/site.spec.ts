@@ -2,9 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 
-const pages = ["/", "/websites", "/apps", "/web-apps", "/automations", "/pricing", "/about", "/contact", "/book", "/for/dental-clinics", "/for/physiotherapy", "/for/gyms", "/for/salons", "/work", "/work/muscle-house", "/work/namma-physio", "/work/regain", "/work/endo-dental", "/privacy", "/terms"];
-/** The picture a shared link shows. All projects use the one of Work. */
-const card = (path: string) => (path === "/" ? "home" : path.startsWith("/work/") ? "work" : path.slice(1).replace("/", "-"));
+const pages = ["/", "/websites", "/online-shops", "/apps", "/web-apps", "/automations", "/pricing", "/guides", "/guides/website-cost-bangalore", "/guides/get-your-business-on-google", "/guides/website-or-instagram", "/guides/choose-a-website-developer", "/about", "/contact", "/book", "/for/dental-clinics", "/for/physiotherapy", "/for/gyms", "/for/salons", "/work", "/work/muscle-house", "/work/namma-physio", "/work/regain", "/work/endo-dental", "/privacy", "/terms"];
+/** The picture a shared link shows. All projects use the one of Work, all guides the one of Guides. */
+const card = (path: string) => (path === "/" ? "home" : path.startsWith("/work/") ? "work" : path.startsWith("/guides/") ? "guides" : path.slice(1).replace("/", "-"));
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 
 test("the words, the price and the links are in the HTML before any script runs", async ({ request }) => {
@@ -387,6 +387,9 @@ test("every page has its own title, description, address and structured data", a
       seen.add(text);
     }
     expect(description.length, `${path}: ${description}`).toBeLessThanOrEqual(165);
+    // Google cuts the end of a long title, so what people search for has to come first.
+    expect(title.replace(" | Infinity Web and Apps", "").length, title).toBeLessThanOrEqual(60);
+    if (/^\/(websites|online-shops|apps|web-apps|automations|pricing|for\/.*)?$/.test(path)) expect(title, path).toContain("Bangalore");
     expect(canonical).toBe(path);
     expect(image).toBe(`/og/${card(path)}.jpg`);
     const types = data.map((item) => item["@type"]);

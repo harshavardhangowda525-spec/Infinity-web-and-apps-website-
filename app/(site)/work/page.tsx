@@ -8,8 +8,8 @@ import { Trail } from "@/components/StructuredData";
 
 export const metadata: Metadata = pageMetadata({
   path: "/work",
-  title: "Work",
-  description: "Websites and software Infinity Web and Apps has built for gyms and clinics in Bengaluru.",
+  title: "Our work: websites and software in Bangalore",
+  description: "Websites and software we built for a gym, physiotherapy clinics and a dental clinic in Bangalore. Scroll through each website right on the page.",
 });
 
 /** Real projects only. There is no such page until one may be shown. */

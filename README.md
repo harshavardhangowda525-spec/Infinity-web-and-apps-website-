@@ -86,6 +86,7 @@ To try it here: `npm run cf:build`, then `npm run cf:preview`. Changes to facts,
 
 ## Search and sharing
 
+- **Which page answers which search, and what is left to do outside the website: `SEO.md`.** Guides are in `content/guides.ts`.
 - Title, description and address of a page: `pageMetadata` in that page's file. Two pages may not share a title; a test checks.
 - The picture shown when a link is sent: words in `content/share.ts`, drawing in `scripts/render-og.tsx`. Run `npm run render:og` after changing the words or the price. See one at `/og/pricing.jpg`.
 - Data for search engines: `components/StructuredData.tsx`. Questions on a page are added to it by themselves.

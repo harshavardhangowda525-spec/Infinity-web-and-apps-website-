@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
 import { Closing, Daylight, Lines, Opening, Row } from "@/components/InnerPage";
 import { Jobs } from "@/components/inner/Jobs";
-import { Trail } from "@/components/StructuredData";
+import { ServiceData, Trail } from "@/components/StructuredData";
 import { pageMetadata } from "@/lib/seo";
+
+const description = "AI automation for small businesses in Bangalore: bills read into your accounts, enquiries sorted, the day summed up. Built around the tools you already use.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/automations",
-  title: "AI automations",
-  description: "AI automations for everyday work: bills read into your accounts, enquiries sorted, the day summed up. Built around the tools your business already uses.",
+  title: "AI automation for businesses in Bangalore",
+  description,
 });
 
 export default function Automations() {
   return (
     <>
       <Trail to={[["AI automations", "/automations"]]} />
-      <Opening title="Hand over the work you repeat every day" lead="We build AI automations that read, sort, fill in and remind, so you and your staff get those hours back." />
+      <ServiceData name="AI automation" path="/automations" description={description} />
+      <Opening title="Hand over the work you repeat every day" lead="We build AI automations for small businesses in Bangalore. They read, sort, fill in and remind, so you and your staff get those hours back." />
       <Daylight id="try">
         <Jobs />
       </Daylight>

@@ -5,6 +5,8 @@ export type Industry = {
   /** As in "Websites for …". */
   plural: string;
   title: string;
+  /** What people type when they look for someone to build one. */
+  service: string;
   lead: string;
   description: string;
   picture: string;
@@ -28,6 +30,7 @@ export const industries: Industry[] = [
     slug: "dental-clinics",
     plural: "Dental clinics",
     title: "Websites for dental clinics",
+    service: "Dental clinic website design",
     lead: "New patients compare two or three clinics on their phone before they call one. Give them the answers the others leave out.",
     description: "Websites for dental clinics: treatments and approximate fees, appointment requests, directions and parking, all readable on a phone.",
     picture: "trade-dental",
@@ -54,6 +57,7 @@ export const industries: Industry[] = [
     slug: "physiotherapy",
     plural: "Physiotherapy",
     title: "Websites for physiotherapists",
+    service: "Physiotherapy clinic website design",
     lead: "Someone who cannot turn their neck this morning is not going to read ten pages. They need to know you can see them, and how to reach you now.",
     description: "Websites for physiotherapy clinics: conditions explained simply, home visits, what a first session is like, and a fast way to reach you today.",
     picture: "trade-physio",
@@ -80,6 +84,7 @@ export const industries: Industry[] = [
     slug: "gyms",
     plural: "Gyms",
     title: "Websites for gyms",
+    service: "Gym website design",
     lead: "People decide about a gym before they walk in: the price, the crowd at 7 pm and whether they will feel out of place. Show them.",
     description: "Websites for gyms: memberships with prices, trial visits, trainers, class times and photos of the real floor.",
     picture: "trade-gym-floor",
@@ -106,6 +111,7 @@ export const industries: Industry[] = [
     slug: "salons",
     plural: "Salons",
     title: "Websites for salons",
+    service: "Salon website design",
     lead: "“What do you charge, are you open now and is there a slot at five?” Answer all three on one page, and let them book on WhatsApp.",
     description: "Websites for salons: a clear price list, booking on WhatsApp, a gallery of your own work and opening hours.",
     picture: "trade-salon",

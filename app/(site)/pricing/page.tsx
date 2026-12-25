@@ -11,8 +11,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const { websitePrice } = await publicContent();
   return pageMetadata({
     path: "/pricing",
-    title: "Pricing",
-    description: `A standard business website is ${websitePrice}. Shops, apps, dashboards and AI automations get a fixed quote after one call.`,
+    title: `Website cost in Bangalore: ${websitePrice}`,
+    description: `What a website costs with us in Bangalore: ${websitePrice} for a standard business site. Shops, apps, dashboards and AI automations get a fixed quote after one call.`,
   });
 }
 
@@ -37,10 +37,10 @@ function When({ title, fact }: { title: string; fact: Fact<string> }) {
 export default async function Pricing() {
   const { websitePrice, websiteIncludes, otherPrices, faqs } = await publicContent();
   const others = [
-    ["Online shop", "A catalogue, a basket, online payment and orders that reach your phone."],
-    ["Mobile app", "One app for iPhone and Android, with everything the stores ask for."],
-    ["Web app or dashboard", "One screen in place of the register, the spreadsheet and the groups."],
-    ["AI automation", "One daily job that runs by itself, with the tools you already use."],
+    ["Online shop", "/online-shops", "A catalogue, a basket, online payment and orders that reach your phone."],
+    ["Mobile app", "/apps", "One app for iPhone and Android, with everything the stores ask for."],
+    ["Web app or dashboard", "/web-apps", "One screen in place of the register, the spreadsheet and the groups."],
+    ["AI automation", "/automations", "One daily job that runs by itself, with the tools you already use."],
   ] as const;
   return (
     <>
@@ -64,9 +64,13 @@ export default async function Pricing() {
         </div>
         <h2 className="mb-8 text-2xl font-bold leading-tight">Everything else</h2>
         <dl className="mb-16 border-b-2 border-ink md:mb-28">
-          {others.map(([name, text]) => (
+          {others.map(([name, href, text]) => (
             <div key={name} className="grid gap-x-10 gap-y-1 border-t-2 border-ink py-6 md:grid-cols-12 md:items-baseline">
-              <dt className="text-xl font-bold md:col-span-4">{name}</dt>
+              <dt className="text-xl font-bold md:col-span-4">
+                <Link href={href} className="inline-flex min-h-11 items-center underline decoration-1 underline-offset-4 hover:decoration-2">
+                  {name}
+                </Link>
+              </dt>
               <dd className="md:col-span-5">{text}</dd>
               {!otherPrices && <dd className="font-semibold md:col-span-3 md:text-right">Fixed quote after one call</dd>}
             </div>
@@ -87,6 +91,9 @@ export default async function Pricing() {
             ]}
           />
           <p>If you need one of these, you get a fixed quote before we start.</p>
+          <Link href="/guides/website-cost-bangalore" className="link">
+            What decides the cost of a website
+          </Link>
         </Row>
         <Row title="After it goes live">
           <p>

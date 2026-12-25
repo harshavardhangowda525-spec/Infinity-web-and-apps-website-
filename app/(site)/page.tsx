@@ -12,7 +12,7 @@ import { Steps } from "@/components/home/Steps";
 import { Voices } from "@/components/home/Voices";
 import { Work } from "@/components/home/Work";
 import { PageScene } from "@/components/PageScene";
-import { BusinessData } from "@/components/StructuredData";
+import { BusinessData, SiteData } from "@/components/StructuredData";
 
 /** The rest comes from the layout, which describes the site as a whole. */
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -20,6 +20,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default function Home() {
   return (
     <div className="home">
+      <SiteData />
       <BusinessData />
       <PageScene />
       <Hero />

@@ -7,7 +7,7 @@ import { industries, industryBySlug } from "@/content/industries";
 import { madeOnce } from "@/content/site";
 import { publicContent } from "@/lib/server/content";
 import { pageMetadata } from "@/lib/seo";
-import { Trail } from "@/components/StructuredData";
+import { ServiceData, Trail } from "@/components/StructuredData";
 
 type Props = { params: Promise<{ industry: string }> };
 
@@ -16,7 +16,7 @@ export const generateStaticParams = madeOnce ? () => industries.map(({ slug }) =
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const industry = industryBySlug((await params).industry);
-  return industry ? pageMetadata({ path: `/for/${industry.slug}`, title: industry.title, description: industry.description }) : {};
+  return industry ? pageMetadata({ path: `/for/${industry.slug}`, title: `${industry.service} in Bangalore`, description: industry.description }) : {};
 }
 
 /** One template. Everything it says comes from content/industries.ts. */
@@ -24,10 +24,11 @@ export default async function Industry({ params }: Props) {
   const industry = industryBySlug((await params).industry);
   if (!industry) notFound();
   const { websitePrice } = await publicContent();
-  const { title, lead, picture, pictureAlt, problem, problemMore, features, questions, kind } = industry;
+  const { title, service, lead, picture, pictureAlt, problem, problemMore, features, questions, kind } = industry;
   return (
     <>
       <Trail to={[["Business websites", "/websites"], [title, `/for/${industry.slug}`]]} />
+      <ServiceData name={service} path={`/for/${industry.slug}`} description={industry.description} price={websitePrice} />
       <Opening
         title={title}
         lead={lead}
@@ -50,7 +51,7 @@ export default async function Industry({ params }: Props) {
         </ul>
         <div className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-3 md:mt-20">
           <p className="text-2xl font-bold leading-tight">
-            A complete website for <span className="whitespace-nowrap border-b-[0.12em] border-marigold tabular-nums">{websitePrice}</span>
+            {service} in Bangalore: a complete website for <span className="whitespace-nowrap border-b-[0.12em] border-marigold tabular-nums">{websitePrice}</span>
           </p>
           <Link href={`/websites?type=${kind}#try`} className="link">
             See one with your name on it

@@ -13,7 +13,7 @@ import { Trail } from "@/components/StructuredData";
 
 export const metadata: Metadata = pageMetadata({
   path: "/contact",
-  title: "Contact",
+  title: "Contact a website developer in Bangalore",
   description: "Tell us about your business by form, WhatsApp or email, or book a call. We reply within one working day.",
 });
 

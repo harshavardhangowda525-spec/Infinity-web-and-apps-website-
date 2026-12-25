@@ -7,24 +7,26 @@ import { Still } from "@/components/Still";
 import { industries } from "@/content/industries";
 import { publicContent } from "@/lib/server/content";
 import { pageMetadata } from "@/lib/seo";
-import { Trail } from "@/components/StructuredData";
+import { ServiceData, Trail } from "@/components/StructuredData";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { websitePrice } = await publicContent();
   return pageMetadata({
     path: "/websites",
-    title: "Business websites",
-    description: `A complete business website for ${websitePrice}: fast, made for phones, and easy to call you from. See a homepage with your own name on it.`,
+    title: "Small business website design in Bangalore",
+    description: `Website design for small businesses in Bangalore: a complete site for ${websitePrice}, fast and made for phones. See a homepage with your own name on it.`,
   });
 }
 
-export default function Websites() {
+export default async function Websites() {
+  const { websitePrice } = await publicContent();
   return (
     <>
       <Trail to={[["Business websites", "/websites"]]} />
+      <ServiceData name="Website design and development" path="/websites" description="Business websites, designed and built for phones first." price={websitePrice} />
       <Opening
         title="Websites that bring people to your door"
-        lead="A fast, good-looking site that shows up on Google, explains what you do and makes it easy to call you."
+        lead="Website design for small businesses in Bangalore: a fast, good-looking site that Google can read, explains what you do and makes it easy to call you."
         picture={<Still name="browser" width={1200} height={900} priority className="mx-auto w-full max-w-[36rem]" />}
         note="Concept design"
       />
@@ -56,6 +58,14 @@ export default function Websites() {
             </li>
           ))}
         </ul>
+        <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3">
+          <Link href="/online-shops" className="link">
+            Selling products? See online shops
+          </Link>
+          <Link href="/guides/website-cost-bangalore" className="link">
+            What a website costs in Bangalore
+          </Link>
+        </div>
       </Daylight>
       <Closing title="Tell us what people should do on your site" />
     </>

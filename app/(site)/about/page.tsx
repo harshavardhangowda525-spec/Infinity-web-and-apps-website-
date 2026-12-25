@@ -6,8 +6,8 @@ import { FounderData, Trail } from "@/components/StructuredData";
 
 export const metadata: Metadata = pageMetadata({
   path: "/about",
-  title: "About",
-  description: "Harshavardhan Gowda designs and builds every Infinity Web and Apps project himself, in Bengaluru.",
+  title: "Website developer in Bangalore: Harshavardhan Gowda",
+  description: "Harshavardhan Gowda, website and app developer in Bangalore, designs and builds every Infinity Web and Apps project. You talk to the person who does the work.",
 });
 
 const promises = [

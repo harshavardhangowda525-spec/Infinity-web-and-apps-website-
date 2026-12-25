@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const homeTitle = "Infinity Web and Apps: websites and apps for Bengaluru businesses";
+export const homeTitle = "Website and app development in Bangalore | Infinity Web and Apps";
 
 /** How a page looks when its link is sent to someone. `picture` names a card in content/share.ts. */
 export function sharing({ title, description, picture, path = "/" }: { title: string; description: string; picture: string; path?: string }): Pick<Metadata, "openGraph" | "twitter"> {

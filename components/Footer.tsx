@@ -91,7 +91,7 @@ export async function Footer() {
       <BigLogo />
 
       <div className="shell relative z-10 flex flex-wrap items-center justify-between gap-x-10 gap-y-2 pb-8 text-base text-mist">
-        <p>© {new Date().getFullYear()} Infinity Web and Apps, Bengaluru</p>
+        <p>© {new Date().getFullYear()} Infinity Web and Apps. Website design and app development in Bengaluru (Bangalore).</p>
         <ul className="flex gap-x-6">
           {legalPages.map(({ href, label }) => (
             <li key={href}>

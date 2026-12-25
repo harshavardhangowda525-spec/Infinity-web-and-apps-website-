@@ -25,10 +25,12 @@ export const navigation = [
 
 export const footerPages = [
   { href: "/websites", label: "Websites" },
+  { href: "/online-shops", label: "Online shops" },
   { href: "/apps", label: "Mobile apps" },
   { href: "/web-apps", label: "Web apps and dashboards" },
   { href: "/automations", label: "AI automations" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/guides", label: "Guides" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
   { href: "/book", label: "Book a call" },

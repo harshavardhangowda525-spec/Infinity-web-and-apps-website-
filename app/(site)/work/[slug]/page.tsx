@@ -20,7 +20,7 @@ const find = async ({ params }: Props) => {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const project = await find(props);
-  return project ? pageMetadata({ path: `/work/${project.slug}`, title: project.client, description: project.built, picture: "work" }) : {};
+  return project ? pageMetadata({ path: `/work/${project.slug}`, title: `${project.client} website`, description: project.built, picture: "work" }) : {};
 }
 
 export default async function Project(props: Props) {
